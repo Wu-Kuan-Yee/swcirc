@@ -38,8 +38,12 @@ it.
 | Bits | Meaning |
 | --- | --- |
 | 0-1 | search effort: `0` fast, `1` balanced (default), `2` exhaustive |
-| 2 | sequential style: `0` transmission-gate (default), `1` ratio-free CMOS |
-| 3-31 | reserved, must be zero |
+| 2 | reserved, must be zero |
+| 3 | set to skip the built-in switch-level verification |
+| 4-31 | reserved, must be zero |
+
+Bits that are reserved must be passed as zero; the module ignores their value
+for forward compatibility.
 
 ## JavaScript loader
 

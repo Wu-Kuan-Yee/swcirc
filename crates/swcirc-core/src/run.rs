@@ -2,6 +2,7 @@
 //! verify it.
 
 use alloc::string::String;
+use alloc::vec;
 use alloc::vec::Vec;
 
 use crate::design::{self, Evaluated, Target, TargetKind};
