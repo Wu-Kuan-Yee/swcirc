@@ -395,8 +395,9 @@ user data are git-ignored.
 > `app/src-tauri` is its own cargo workspace (an empty `[workspace]` table in
 > its `Cargo.toml`), so the Tauri dependency tree is built by the Tauri CLI and
 > is not part of `cargo build --workspace` at the repository root.
-> `app/package.json` only exists so the generated Xcode build phase can invoke
-> the Tauri CLI through `npm run -- tauri ...`; it has no runtime dependencies.
+> `app/package.json` installs the Tauri CLI as a development dependency so the
+> generated Xcode and Gradle build phases can invoke it locally; it has no
+> runtime dependencies and its lock file is committed.
 
 ---
 
@@ -406,13 +407,13 @@ user data are git-ignored.
 
 - JDK 17 or newer (`JAVA_HOME`)
 - Android SDK (`ANDROID_HOME`) with:
-  - platform **37** (`sdkmanager "platforms;android-37"`) — the version pinned
-    by the generated Gradle project (`compileSdk = 37`); use a newer Tauri CLI
-    template or edit the generated Gradle file if you need an older platform
+  - platform **36** (`sdkmanager "platforms;android-36"`) — the version pinned
+    by the generated Gradle project (`compileSdk = 36`); edit the generated
+    Gradle file if you need a different platform
   - build-tools and platform-tools
   - NDK **27 or newer** (`NDK_HOME`)
 - Network access on the first build: the Gradle wrapper downloads its Gradle
-  distribution (9.9.2) and the Android Gradle Plugin dependencies
+  distribution (9.9.3) and the Android Gradle Plugin dependencies
 - Rust targets: `aarch64-linux-android`, `armv7-linux-androideabi`,
   `i686-linux-android`, `x86_64-linux-android`
 - The web application built (`web/dist`)
@@ -425,6 +426,11 @@ export JAVA_HOME=$(/usr/libexec/java_home)             # macOS
 
 `./scripts/build-android.sh` detects the SDK, NDK, JDK and Rust targets
 automatically (each can be overridden through the environment variables above).
+
+A reference build of the committed project produces
+`dist/swcirc-0.1.0-app-universal-debug.apk`, which is debug-signed and can be
+installed with `adb install -r`. Release APKs require a signing keystore
+(section 5.5).
 
 ### 5.2 Build
 
