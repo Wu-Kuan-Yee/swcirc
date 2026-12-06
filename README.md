@@ -19,6 +19,8 @@ Every result is a flat netlist in which each transistor's gate, source, drain
 and bulk terminal is a named net. There is no logic left in the answer: copy the
 connection table, wire the parts up, done.
 
+![The swcirc web application: a half adder synthesised into a 14-transistor static CMOS circuit](docs/images/screenshot.png)
+
 ## Highlights
 
 - **Exact transistor minimisation** for static complementary CMOS, including

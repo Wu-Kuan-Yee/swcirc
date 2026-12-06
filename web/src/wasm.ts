@@ -140,11 +140,13 @@ function createEngine(instance: WebAssembly.Instance, kind: EngineKind): Synthes
         // The memory may have grown during allocation, so the view is created
         // only after the call returns a pointer.
         new Uint8Array(wasm.memory.buffer, sourcePointer, bytes.length).set(bytes);
+        const started = performance.now();
         const status = wasm.swcirc_run(
           sourcePointer,
           bytes.length,
           options & OPTIONS_MASK,
         );
+        const elapsedMs = performance.now() - started;
 
         const resultPointer = wasm.swcirc_result_ptr();
         const resultLength = wasm.swcirc_result_len();
@@ -154,6 +156,11 @@ function createEngine(instance: WebAssembly.Instance, kind: EngineKind): Synthes
           resultLength,
         );
         const result = parseResult(decoder.decode(resultBytes));
+        if (result.ok) {
+          // The engine has no clock in WebAssembly builds; report the wall
+          // time measured by the host instead of the engine's zero.
+          result.stats.search.elapsedMs = Math.round(elapsedMs * 1000) / 1000;
+        }
         return { status, result };
       } finally {
         wasm.swcirc_dealloc(sourcePointer, bytes.length);
