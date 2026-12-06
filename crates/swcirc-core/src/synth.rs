@@ -218,7 +218,7 @@ pub fn synthesize(targets: &[TruthTable], opts: Options) -> Result<Network> {
         });
     }
 
-    if compact_vars <= MAX_EXACT_VARS {
+    let fallback_reason: Option<String> = if compact_vars <= MAX_EXACT_VARS {
         let compact: Vec<u64> = projected.iter().map(compact_bits).collect();
         let all_mask = mask_for(compact_vars);
         let budget = opts.max_states.unwrap_or_else(|| opts.effort.max_states());
@@ -281,28 +281,32 @@ pub fn synthesize(targets: &[TruthTable], opts: Options) -> Result<Network> {
                             ..minimal
                         });
                     }
-                    SearchOutcome::NoSolutionWithinCap { .. } => {
-                        return Err(Error::synthesis(format!(
-                            "no static CMOS network with at most {} transistors realises the requested functions",
-                            opts.max_cost
-                        )));
-                    }
+                    SearchOutcome::NoSolutionWithinCap { .. } => Some(format!(
+                        "the exact search found no network with at most {} transistors",
+                        opts.max_cost
+                    )),
                     SearchOutcome::BudgetExhausted {
                         expanded,
                         candidates,
-                    } => {
-                        return Err(Error::limit(format!(
-                            "exact synthesis did not finish within the {budget}-state budget ({expanded} states expanded, {candidates} candidates evaluated); use --effort exhaustive or simplify the design"
-                        )));
-                    }
+                    } => Some(format!(
+                        "the exact search exceeded its {budget}-state budget ({expanded} states expanded, {candidates} candidates evaluated)"
+                    )),
                 }
             }
         }
-    }
+    } else {
+        Some(format!(
+            "the design depends on {compact_vars} input/state variables, more than the {MAX_EXACT_VARS} the exact search supports"
+        ))
+    };
 
-    Err(Error::limit(format!(
-        "the design depends on {compact_vars} input/state variables; exact synthesis currently supports at most {MAX_EXACT_VARS}"
-    )))
+    let reason =
+        fallback_reason.unwrap_or_else(|| String::from("the exact search was not applicable"));
+    let mut network = crate::structural::synthesize(&projected, &primary_indices)?;
+    network.warnings.push(format!(
+        "{reason}; the reported network is a verified structural heuristic (shared BDD mapped to static CMOS multiplexers) and is not proven minimal"
+    ));
+    Ok(network)
 }
 
 // ---------------------------------------------------------------------------

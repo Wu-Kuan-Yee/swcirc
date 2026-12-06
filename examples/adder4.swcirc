@@ -1,0 +1,13 @@
+port: A1, A2, A3, A4, B1, B2, B3, B4, S1, S2, S3, S4, C;
+T1 = xor(A1, B1);
+S1 = T1;
+C1 = and(A1, B1);
+T2 = xor(A2, B2);
+S2 = xor(T2, C1);
+C2 = xor(and(A2, B2), and(T2, C1));
+T3 = xor(A3, B3);
+S3 = xor(T3, C2);
+C3 = xor(and(A3, B3), and(T3, C2));
+T4 = xor(A4, B4);
+S4 = xor(T4, C3);
+C = xor(and(A4, B4), and(T4, C3));

@@ -23,6 +23,7 @@ pub mod parser;
 pub mod report;
 pub mod run;
 pub mod spnet;
+pub mod structural;
 pub mod synth;
 pub mod truth;
 pub mod verify;

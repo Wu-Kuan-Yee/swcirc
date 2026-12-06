@@ -1,0 +1,5 @@
+port: CLK, EN, Q1, Q2, Q3, Q4;
+next<up>(Q1) = xor(EN, Q1);
+next<up>(Q2) = xor(and(EN, Q1), Q2);
+next<up>(Q3) = xor(and(EN, Q1, Q2), Q3);
+next<up>(Q4) = xor(and(EN, Q1, Q2, Q3), Q4);

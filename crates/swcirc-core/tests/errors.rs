@@ -108,21 +108,6 @@ fn latch_designs_have_complemented_data_path() {
 }
 
 #[test]
-fn five_variables_are_reported_as_limit() {
-    let error = swcirc_core::run::synthesize_design(
-        "port: A, B, C, D, E, Y;\nY = and(A, B, C, D, E);\n",
-        &swcirc_core::run::Options::default(),
-    )
-    .expect_err("five variables are beyond the exact search limit");
-    assert_eq!(error.kind, ErrorKind::Limit);
-    assert!(
-        error.message.contains("supports at most 4"),
-        "{}",
-        error.message
-    );
-}
-
-#[test]
 fn excess_variables_are_reported_as_limit() {
     // 21 input variables is beyond the engine limit of 20.
     let mut ports = String::new();
