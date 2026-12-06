@@ -1,0 +1,372 @@
+/* Schematic cards and the generated SVG drawings.
+ *
+ * Colours come from custom properties so the drawings follow the light/dark
+ * theme automatically. Text uses a stroke halo (paint-order) so net labels
+ * remain legible where wires pass underneath.
+ */
+
+.schematic-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.schematic-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+}
+
+.schematic-legend-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.schematic-legend-title {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.schematic-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.schematic-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.sch-legend-symbol {
+  flex: none;
+  overflow: visible;
+}
+
+.zoom-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.zoom-fit {
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 0.79rem;
+}
+
+.schematic-scroll {
+  --sch-zoom: 1;
+  max-height: min(72vh, 900px);
+  padding: 12px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.schematic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 14px;
+}
+
+.schematic-empty {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.sch-card {
+  min-width: 0;
+  padding: 12px 14px 14px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+
+.sch-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.sch-card-heading {
+  min-width: 0;
+}
+
+.sch-card-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.95rem;
+}
+
+.sch-prim-id {
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.sch-prim-label {
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.sch-card-meta {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.73rem;
+  line-height: 1.45;
+}
+
+.sch-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sch-figure {
+  overflow: auto;
+}
+
+.sch-svg {
+  display: block;
+  width: calc(100% * var(--sch-zoom, 1));
+  max-width: none;
+  height: auto;
+  min-width: 220px;
+  overflow: visible;
+}
+
+.sch-storage-figure {
+  overflow: visible;
+}
+
+/* ------------------------------------------------------------- SVG strokes */
+
+.sch-wire {
+  fill: none;
+  stroke: var(--sch-wire);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.sch-channel {
+  fill: none;
+  stroke: var(--sch-channel);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.sch-channel-pmos {
+  stroke: var(--sch-pmos);
+}
+
+.sch-channel-nmos {
+  stroke: var(--sch-nmos);
+}
+
+.sch-channel-weak {
+  stroke: var(--sch-weak);
+  stroke-dasharray: 3 2.4;
+}
+
+.sch-gate-bar {
+  fill: none;
+  stroke: var(--sch-gate-bar);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.sch-bubble {
+  fill: var(--sch-bg);
+  stroke: var(--sch-channel);
+  stroke-width: 1.4;
+}
+
+.sch-bubble-pmos {
+  stroke: var(--sch-pmos);
+}
+
+.sch-rail {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.sch-rail-vdd {
+  stroke: var(--sch-rail-vdd);
+}
+
+.sch-rail-gnd {
+  stroke: var(--sch-rail-gnd);
+}
+
+.sch-node-dot {
+  fill: var(--sch-node);
+  stroke: none;
+}
+
+.sch-overline {
+  stroke: var(--sch-text);
+  stroke-width: 1;
+}
+
+/* --------------------------------------------------------------- SVG text */
+
+.sch-text {
+  fill: var(--sch-text);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  paint-order: stroke;
+  stroke: var(--sch-bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.sch-text-gate,
+.sch-text-name {
+  fill: var(--sch-text-muted);
+  font-size: 9.5px;
+}
+
+.sch-text-node {
+  fill: var(--sch-text);
+  font-weight: 700;
+}
+
+.sch-text-rail {
+  fill: var(--sch-text-muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.sch-text-name.is-weak {
+  fill: var(--sch-weak);
+}
+
+.sch-text-block-title {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sch-text-block-state {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sch-text-block-phase {
+  fill: var(--sch-text-muted);
+  font-size: 9px;
+}
+
+.sch-text-pin {
+  fill: var(--sch-text-muted);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.sch-block {
+  fill: var(--sch-block);
+  stroke: var(--sch-block-border);
+  stroke-width: 1.5;
+}
+
+.sch-weak-dot {
+  fill: var(--sch-weak);
+  stroke: none;
+}
+
+.sch-weak-letter {
+  fill: var(--sch-bg);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+  paint-order: normal;
+  stroke: none;
+}
+
+/* --------------------------------------------------------- child diagrams */
+
+.sch-children {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+
+.sch-child {
+  min-width: 0;
+  padding: 7px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.sch-child-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.sch-child-kind {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.sch-child-figure {
+  overflow: auto;
+}
+
+.sch-child-figure .sch-svg {
+  width: 100%;
+  min-width: 170px;
+}
+
+/* -------------------------------------------------------------- responsive */
+
+@media (max-width: 639px) {
+  .schematic-scroll {
+    padding: 8px;
+    max-height: none;
+  }
+
+  .schematic-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .zoom-controls {
+    align-self: flex-end;
+  }
+}

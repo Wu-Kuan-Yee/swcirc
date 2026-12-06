@@ -1,0 +1,320 @@
+/* Application layout: panes, editor chrome and the result surface. */
+
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.app-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 18px;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 16px clamp(12px, 2.5vw, 24px);
+}
+
+.pane {
+  min-width: 0;
+}
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.pane-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pane-title:focus {
+  /* Pane headings only receive focus programmatically after a synthesis; a
+     focus ring on a static heading would be visual noise. */
+  outline: none;
+}
+
+/* ---------------------------------------------------------------- editor */
+
+.editor-pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.editor-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  padding: 2px 0 8px;
+}
+
+.field-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.examples-select {
+  max-width: 14rem;
+}
+
+.editor-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: var(--shadow-1);
+}
+
+.editor-body:focus-within {
+  border-color: var(--accent);
+}
+
+.code-input {
+  flex: 1;
+  width: 100%;
+  min-height: 260px;
+  padding: 14px;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+}
+
+.code-input::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+.code-input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -3px;
+  border-radius: 10px;
+}
+
+.editor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  padding: 10px 0 0;
+}
+
+.editor-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.line-column {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.shortcut {
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.synthesize-button {
+  min-width: 152px;
+  min-height: 44px;
+}
+
+.synthesize-button.is-busy .spinner {
+  display: inline-block;
+}
+
+/* ---------------------------------------------------------------- result */
+
+.result-pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.result-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 2px 2px 24px;
+}
+
+.result-loading {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.result-pane.is-busy .result-loading {
+  display: inline-flex;
+}
+
+.result-pane.is-busy .result-content {
+  opacity: 0.72;
+}
+
+.result-content {
+  transition: opacity 0.15s ease;
+}
+
+/* --------------------------------------------------------- mobile switch */
+
+.mobile-switch-bar {
+  display: none;
+}
+
+.mobile-switch {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.mobile-switch .segment {
+  flex: 1;
+  min-height: 44px;
+}
+
+/* ------------------------------------------------------------ visibility */
+
+@media (max-width: 639px) {
+  .mobile-switch-bar {
+    display: block;
+    padding: 2px 0 8px;
+    background: var(--bg);
+  }
+
+  .app-main[data-view="design"] .result-pane {
+    display: none;
+  }
+
+  .app-main[data-view="result"] .editor-pane {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------- desktop */
+
+@media (min-width: 960px) {
+  html,
+  body {
+    height: 100%;
+  }
+
+  #app {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .app-main {
+    display: grid;
+    grid-template-columns: minmax(380px, 0.92fr) minmax(0, 1.28fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0;
+    min-height: 0;
+    overflow: hidden;
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .editor-pane {
+    overflow: hidden;
+    padding-right: 20px;
+    border-right: 1px solid var(--border);
+  }
+
+  .result-pane {
+    overflow: hidden;
+    padding-left: 20px;
+  }
+
+  .code-input {
+    height: auto;
+  }
+
+  .result-scroll {
+    padding-right: 8px;
+  }
+
+  .result-pane .pane-head,
+  .editor-pane .pane-head {
+    margin-bottom: 8px;
+  }
+
+  .mobile-switch-bar {
+    display: none !important;
+  }
+}
+
+/* --------------------------------------------------------------- tablet */
+
+@media (min-width: 640px) and (max-width: 959px) {
+  .app-main {
+    gap: 22px;
+    max-width: 900px;
+  }
+
+  .editor-pane {
+    border: none;
+  }
+
+  .code-input {
+    height: 40vh;
+    min-height: 300px;
+  }
+
+  .result-pane {
+    padding-left: 0;
+  }
+
+  .result-scroll {
+    overflow: visible;
+  }
+}

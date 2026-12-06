@@ -1,0 +1,529 @@
+{
+  "ok": true,
+  "tool": "swcirc",
+  "version": "0.1.0",
+  "design": {
+    "kind": "sequential",
+    "inputs": [
+      "T"
+    ],
+    "outputs": [
+      "Q"
+    ],
+    "clock": "CLK",
+    "states": [
+      {
+        "name": "Q",
+        "trigger": "rising"
+      }
+    ]
+  },
+  "stats": {
+    "pmos": 12,
+    "nmos": 12,
+    "transistors": 24,
+    "gates": 7,
+    "inverters": 5,
+    "search": {
+      "mode": "exact",
+      "optimal": true,
+      "expanded": 128,
+      "candidates": 2048,
+      "elapsedMs": 2.1,
+      "budget": "balanced"
+    },
+    "verification": {
+      "status": "passed",
+      "checks": 208
+    }
+  },
+  "power": {
+    "vdd": 0,
+    "gnd": 1
+  },
+  "nets": [
+    {
+      "id": 0,
+      "name": "VDD",
+      "role": "vdd"
+    },
+    {
+      "id": 1,
+      "name": "GND",
+      "role": "gnd"
+    },
+    {
+      "id": 2,
+      "name": "T",
+      "role": "input"
+    },
+    {
+      "id": 3,
+      "name": "CLK",
+      "role": "clock"
+    },
+    {
+      "id": 4,
+      "name": "Q",
+      "role": "state"
+    },
+    {
+      "id": 5,
+      "name": "n0",
+      "role": "internal"
+    },
+    {
+      "id": 6,
+      "name": "n1",
+      "role": "internal"
+    },
+    {
+      "id": 7,
+      "name": "n2",
+      "role": "internal"
+    },
+    {
+      "id": 8,
+      "name": "n3",
+      "role": "internal"
+    },
+    {
+      "id": 9,
+      "name": "n4",
+      "role": "internal"
+    },
+    {
+      "id": 10,
+      "name": "CLKn",
+      "role": "clock_bar"
+    },
+    {
+      "id": 11,
+      "name": "m_Q",
+      "role": "internal"
+    },
+    {
+      "id": 12,
+      "name": "qm_Q",
+      "role": "internal"
+    },
+    {
+      "id": 13,
+      "name": "s_Q",
+      "role": "internal"
+    }
+  ],
+  "transistors": [
+    {
+      "id": 0,
+      "name": "M0",
+      "type": "nmos",
+      "gate": 2,
+      "source": 5,
+      "drain": 1,
+      "bulk": 1
+    },
+    {
+      "id": 1,
+      "name": "M1",
+      "type": "nmos",
+      "gate": 4,
+      "source": 5,
+      "drain": 1,
+      "bulk": 1
+    },
+    {
+      "id": 2,
+      "name": "M2",
+      "type": "pmos",
+      "gate": 2,
+      "source": 0,
+      "drain": 7,
+      "bulk": 0
+    },
+    {
+      "id": 3,
+      "name": "M3",
+      "type": "pmos",
+      "gate": 4,
+      "source": 7,
+      "drain": 5,
+      "bulk": 0
+    },
+    {
+      "id": 4,
+      "name": "M4",
+      "type": "nmos",
+      "gate": 5,
+      "source": 6,
+      "drain": 1,
+      "bulk": 1
+    },
+    {
+      "id": 5,
+      "name": "M5",
+      "type": "nmos",
+      "gate": 2,
+      "source": 6,
+      "drain": 8,
+      "bulk": 1
+    },
+    {
+      "id": 6,
+      "name": "M6",
+      "type": "nmos",
+      "gate": 4,
+      "source": 8,
+      "drain": 1,
+      "bulk": 1
+    },
+    {
+      "id": 7,
+      "name": "M7",
+      "type": "pmos",
+      "gate": 5,
+      "source": 0,
+      "drain": 9,
+      "bulk": 0
+    },
+    {
+      "id": 8,
+      "name": "M8",
+      "type": "pmos",
+      "gate": 2,
+      "source": 9,
+      "drain": 6,
+      "bulk": 0
+    },
+    {
+      "id": 9,
+      "name": "M9",
+      "type": "pmos",
+      "gate": 4,
+      "source": 9,
+      "drain": 6,
+      "bulk": 0
+    },
+    {
+      "id": 10,
+      "name": "M10",
+      "type": "nmos",
+      "gate": 3,
+      "source": 10,
+      "drain": 1,
+      "bulk": 1
+    },
+    {
+      "id": 11,
+      "name": "M11",
+      "type": "pmos",
+      "gate": 3,
+      "source": 0,
+      "drain": 10,
+      "bulk": 0
+    },
+    {
+      "id": 12,
+      "name": "M12",
+      "type": "nmos",
+      "gate": 10,
+      "source": 6,
+      "drain": 11,
+      "bulk": 1
+    },
+    {
+      "id": 13,
+      "name": "M13",
+      "type": "pmos",
+      "gate": 3,
+      "source": 6,
+      "drain": 11,
+      "bulk": 0
+    },
+    {
+      "id": 14,
+      "name": "M14",
+      "type": "nmos",
+      "gate": 11,
+      "source": 12,
+      "drain": 1,
+      "bulk": 1
+    },
+    {
+      "id": 15,
+      "name": "M15",
+      "type": "pmos",
+      "gate": 11,
+      "source": 0,
+      "drain": 12,
+      "bulk": 0
+    },
+    {
+      "id": 16,
+      "name": "M16",
+      "type": "nmos",
+      "gate": 12,
+      "source": 11,
+      "drain": 1,
+      "bulk": 1,
+      "weak": true
+    },
+    {
+      "id": 17,
+      "name": "M17",
+      "type": "pmos",
+      "gate": 12,
+      "source": 0,
+      "drain": 11,
+      "bulk": 0,
+      "weak": true
+    },
+    {
+      "id": 18,
+      "name": "M18",
+      "type": "nmos",
+      "gate": 3,
+      "source": 12,
+      "drain": 13,
+      "bulk": 1
+    },
+    {
+      "id": 19,
+      "name": "M19",
+      "type": "pmos",
+      "gate": 10,
+      "source": 12,
+      "drain": 13,
+      "bulk": 0
+    },
+    {
+      "id": 20,
+      "name": "M20",
+      "type": "nmos",
+      "gate": 13,
+      "source": 4,
+      "drain": 1,
+      "bulk": 1
+    },
+    {
+      "id": 21,
+      "name": "M21",
+      "type": "pmos",
+      "gate": 13,
+      "source": 0,
+      "drain": 4,
+      "bulk": 0
+    },
+    {
+      "id": 22,
+      "name": "M22",
+      "type": "nmos",
+      "gate": 4,
+      "source": 13,
+      "drain": 1,
+      "bulk": 1,
+      "weak": true
+    },
+    {
+      "id": 23,
+      "name": "M23",
+      "type": "pmos",
+      "gate": 4,
+      "source": 0,
+      "drain": 13,
+      "bulk": 0,
+      "weak": true
+    }
+  ],
+  "primitives": [
+    {
+      "id": "G0",
+      "kind": "cmos",
+      "output": 5,
+      "inputs": [
+        2,
+        4
+      ],
+      "pun": {
+        "series": [
+          {
+            "t": 2
+          },
+          {
+            "t": 3
+          }
+        ]
+      },
+      "pdn": {
+        "parallel": [
+          {
+            "t": 0
+          },
+          {
+            "t": 1
+          }
+        ]
+      },
+      "strength": "strong"
+    },
+    {
+      "id": "G1",
+      "kind": "cmos",
+      "output": 6,
+      "inputs": [
+        5,
+        2,
+        4
+      ],
+      "pun": {
+        "series": [
+          {
+            "t": 7
+          },
+          {
+            "parallel": [
+              {
+                "t": 8
+              },
+              {
+                "t": 9
+              }
+            ]
+          }
+        ]
+      },
+      "pdn": {
+        "parallel": [
+          {
+            "t": 4
+          },
+          {
+            "series": [
+              {
+                "t": 5
+              },
+              {
+                "t": 6
+              }
+            ]
+          }
+        ]
+      },
+      "strength": "strong"
+    },
+    {
+      "id": "G2",
+      "kind": "cmos",
+      "output": 10,
+      "inputs": [
+        3
+      ],
+      "pun": {
+        "t": 11
+      },
+      "pdn": {
+        "t": 10
+      },
+      "strength": "strong"
+    },
+    {
+      "id": "T0",
+      "kind": "tg",
+      "a": 6,
+      "b": 11,
+      "enable": 3,
+      "sense": "low",
+      "nmos": 12,
+      "pmos": 13
+    },
+    {
+      "id": "G3",
+      "kind": "cmos",
+      "output": 12,
+      "inputs": [
+        11
+      ],
+      "pun": {
+        "t": 15
+      },
+      "pdn": {
+        "t": 14
+      },
+      "strength": "strong"
+    },
+    {
+      "id": "G4",
+      "kind": "cmos",
+      "output": 11,
+      "inputs": [
+        12
+      ],
+      "pun": {
+        "t": 17
+      },
+      "pdn": {
+        "t": 16
+      },
+      "strength": "weak"
+    },
+    {
+      "id": "T1",
+      "kind": "tg",
+      "a": 12,
+      "b": 13,
+      "enable": 3,
+      "sense": "high",
+      "nmos": 18,
+      "pmos": 19
+    },
+    {
+      "id": "G5",
+      "kind": "cmos",
+      "output": 4,
+      "inputs": [
+        13
+      ],
+      "pun": {
+        "t": 21
+      },
+      "pdn": {
+        "t": 20
+      },
+      "strength": "strong"
+    },
+    {
+      "id": "G6",
+      "kind": "cmos",
+      "output": 13,
+      "inputs": [
+        4
+      ],
+      "pun": {
+        "t": 23
+      },
+      "pdn": {
+        "t": 22
+      },
+      "strength": "weak"
+    },
+    {
+      "id": "FF0",
+      "kind": "dff",
+      "edge": "rising",
+      "d": 6,
+      "q": 4,
+      "clock": 3,
+      "children": [
+        "T0",
+        "G3",
+        "G4",
+        "T1",
+        "G5",
+        "G6"
+      ]
+    }
+  ],
+  "text": "swcirc 0.1.0 -- transistor netlist\ndesign: sequential\ninputs:  T\nstates:  Q (up)\nclock:   CLK\noutputs: Q\ntransistors: 24 (12 PMOS, 12 NMOS), 7 gates\nverified: yes (208 checks)\n\nPOWER\n  VDD = net 0\n  GND = net 1\n\nPRIMITIVES\n  [G0] gate, output n0, inputs T Q\n    PUN: series(M2(gate=T), M3(gate=Q))\n    PDN: parallel(M0(gate=T), M1(gate=Q))\n    M2 PMOS: drain=n2 gate=T source=VDD bulk=VDD\n    M3 PMOS: drain=n0 gate=Q source=n2 bulk=VDD\n    M0 NMOS: drain=GND gate=T source=n0 bulk=GND\n    M1 NMOS: drain=GND gate=Q source=n0 bulk=GND\n  [G1] gate, output n1, inputs n0 T Q\n    PUN: series(M7(gate=n0), parallel(M8(gate=T), M9(gate=Q)))\n    PDN: parallel(M4(gate=n0), series(M5(gate=T), M6(gate=Q)))\n    M7 PMOS: drain=n4 gate=n0 source=VDD bulk=VDD\n    M8 PMOS: drain=n1 gate=T source=n4 bulk=VDD\n    M9 PMOS: drain=n1 gate=Q source=n4 bulk=VDD\n    M4 NMOS: drain=GND gate=n0 source=n1 bulk=GND\n    M5 NMOS: drain=n3 gate=T source=n1 bulk=GND\n    M6 NMOS: drain=GND gate=Q source=n3 bulk=GND\n  [G2] inverter, output CLKn, inputs CLK\n    PUN: M11(gate=CLK)\n    PDN: M10(gate=CLK)\n    M11 PMOS: drain=CLKn gate=CLK source=VDD bulk=VDD\n    M10 NMOS: drain=GND gate=CLK source=CLKn bulk=GND\n  [T0] transmission gate, a=n1, b=m_Q, enable=CLK, sense=low\n    M12 NMOS: drain=m_Q gate=CLKn source=n1 bulk=GND\n    M13 PMOS: drain=m_Q gate=CLK source=n1 bulk=VDD\n  [G3] inverter, output qm_Q, inputs m_Q\n    PUN: M15(gate=m_Q)\n    PDN: M14(gate=m_Q)\n    M15 PMOS: drain=qm_Q gate=m_Q source=VDD bulk=VDD\n    M14 NMOS: drain=GND gate=m_Q source=qm_Q bulk=GND\n  [G4] inverter (weak feedback), output m_Q, inputs qm_Q\n    PUN: M17(gate=qm_Q)\n    PDN: M16(gate=qm_Q)\n    M17 PMOS: drain=m_Q gate=qm_Q source=VDD bulk=VDD\n    M16 NMOS: drain=GND gate=qm_Q source=m_Q bulk=GND\n  [T1] transmission gate, a=qm_Q, b=s_Q, enable=CLK, sense=high\n    M18 NMOS: drain=s_Q gate=CLK source=qm_Q bulk=GND\n    M19 PMOS: drain=s_Q gate=CLKn source=qm_Q bulk=VDD\n  [G5] inverter, output Q, inputs s_Q\n    PUN: M21(gate=s_Q)\n    PDN: M20(gate=s_Q)\n    M21 PMOS: drain=Q gate=s_Q source=VDD bulk=VDD\n    M20 NMOS: drain=GND gate=s_Q source=Q bulk=GND\n  [G6] inverter (weak feedback), output s_Q, inputs Q\n    PUN: M23(gate=Q)\n    PDN: M22(gate=Q)\n    M23 PMOS: drain=s_Q gate=Q source=VDD bulk=VDD\n    M22 NMOS: drain=GND gate=Q source=s_Q bulk=GND\n  [FF0] rising-edge flip-flop, D=n1, Q=Q, clock=CLK\n    children: T0, G3, G4, T1, G5, G6\n\nTRANSISTORS\n  M0 nmos\n    gate=T source=n0 drain=GND bulk=GND\n  M1 nmos\n    gate=Q source=n0 drain=GND bulk=GND\n  M2 pmos\n    gate=T source=VDD drain=n2 bulk=VDD\n  M3 pmos\n    gate=Q source=n2 drain=n0 bulk=VDD\n  M4 nmos\n    gate=n0 source=n1 drain=GND bulk=GND\n  M5 nmos\n    gate=T source=n1 drain=n3 bulk=GND\n  M6 nmos\n    gate=Q source=n3 drain=GND bulk=GND\n  M7 pmos\n    gate=n0 source=VDD drain=n4 bulk=VDD\n  M8 pmos\n    gate=T source=n4 drain=n1 bulk=VDD\n  M9 pmos\n    gate=Q source=n4 drain=n1 bulk=VDD\n  M10 nmos\n    gate=CLK source=CLKn drain=GND bulk=GND\n  M11 pmos\n    gate=CLK source=VDD drain=CLKn bulk=VDD\n  M12 nmos\n    gate=CLKn source=n1 drain=m_Q bulk=GND\n  M13 pmos\n    gate=CLK source=n1 drain=m_Q bulk=VDD\n  M14 nmos\n    gate=m_Q source=qm_Q drain=GND bulk=GND\n  M15 pmos\n    gate=m_Q source=VDD drain=qm_Q bulk=VDD\n  M16 nmos weak\n    gate=qm_Q source=m_Q drain=GND bulk=GND\n  M17 pmos weak\n    gate=qm_Q source=VDD drain=m_Q bulk=VDD\n  M18 nmos\n    gate=CLK source=qm_Q drain=s_Q bulk=GND\n  M19 pmos\n    gate=CLKn source=qm_Q drain=s_Q bulk=VDD\n  M20 nmos\n    gate=s_Q source=Q drain=GND bulk=GND\n  M21 pmos\n    gate=s_Q source=VDD drain=Q bulk=VDD\n  M22 nmos weak\n    gate=Q source=s_Q drain=GND bulk=GND\n  M23 pmos weak\n    gate=Q source=VDD drain=s_Q bulk=VDD\n\nNETS\n  VDD      net 0   vdd\n  GND      net 1   gnd\n  T        net 2   input\n  CLK      net 3   clock\n  Q        net 4   state\n  n0       net 5   internal\n  n1       net 6   internal\n  n2       net 7   internal\n  n3       net 8   internal\n  n4       net 9   internal\n  CLKn     net 10  clock_bar\n  m_Q      net 11  internal\n  qm_Q     net 12  internal\n  s_Q      net 13  internal\n",
+  "spice": "* swcirc 0.1.0 -- transistor netlist\n* design: sequential, verified\n.SUBCKT swcirc T CLK Q\nM0 GND T n0 GND NMOS\nM1 GND Q n0 GND NMOS\nM2 n2 T VDD VDD PMOS\nM3 n0 Q n2 VDD PMOS\nM4 GND n0 n1 GND NMOS\nM5 n3 T n1 GND NMOS\nM6 GND Q n3 GND NMOS\nM7 n4 n0 VDD VDD PMOS\nM8 n1 T n4 VDD PMOS\nM9 n1 Q n4 VDD PMOS\nM10 GND CLK CLKn GND NMOS\nM11 CLKn CLK VDD VDD PMOS\nM12 m_Q CLKn n1 GND NMOS\nM13 m_Q CLK n1 VDD PMOS\nM14 GND m_Q qm_Q GND NMOS\nM15 qm_Q m_Q VDD VDD PMOS\nM16 GND qm_Q m_Q GND NMOS\nM17 m_Q qm_Q VDD VDD PMOS\nM18 s_Q CLK qm_Q GND NMOS\nM19 s_Q CLKn qm_Q VDD PMOS\nM20 GND s_Q Q GND NMOS\nM21 Q s_Q VDD VDD PMOS\nM22 GND Q s_Q GND NMOS\nM23 s_Q Q VDD VDD PMOS\n.ENDS swcirc\n",
+  "warnings": []
+}

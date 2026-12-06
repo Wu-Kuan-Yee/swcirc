@@ -4,27 +4,34 @@
   "version": "0.1.0",
   "design": {
     "kind": "combinational",
-    "inputs": ["X1", "X2"],
-    "outputs": ["S", "C"],
+    "inputs": [
+      "X1",
+      "X2"
+    ],
+    "outputs": [
+      "S",
+      "C"
+    ],
     "clock": null,
     "states": []
   },
   "stats": {
-    "pmos": 8,
-    "nmos": 8,
-    "transistors": 16,
+    "pmos": 7,
+    "nmos": 7,
+    "transistors": 14,
     "gates": 4,
-    "inverters": 2,
+    "inverters": 1,
     "search": {
       "mode": "exact",
       "optimal": true,
       "expanded": 128,
-      "elapsedMs": 0.3,
+      "candidates": 2048,
+      "elapsedMs": 4.7,
       "budget": "balanced"
     },
     "verification": {
       "status": "passed",
-      "checks": 4
+      "checks": 8
     }
   },
   "power": {
@@ -32,90 +39,298 @@
     "gnd": 1
   },
   "nets": [
-    { "id": 0, "name": "VDD", "role": "vdd" },
-    { "id": 1, "name": "GND", "role": "gnd" },
-    { "id": 2, "name": "X1", "role": "input" },
-    { "id": 3, "name": "X2", "role": "input" },
-    { "id": 4, "name": "S", "role": "output" },
-    { "id": 5, "name": "C", "role": "output" },
-    { "id": 6, "name": "nX1", "role": "internal" },
-    { "id": 7, "name": "nX2", "role": "internal" },
-    { "id": 8, "name": "pS_mid", "role": "internal" },
-    { "id": 9, "name": "nS_mid1", "role": "internal" },
-    { "id": 10, "name": "nS_mid2", "role": "internal" },
-    { "id": 11, "name": "pC_mid", "role": "internal" }
+    {
+      "id": 0,
+      "name": "VDD",
+      "role": "vdd"
+    },
+    {
+      "id": 1,
+      "name": "GND",
+      "role": "gnd"
+    },
+    {
+      "id": 2,
+      "name": "X1",
+      "role": "input"
+    },
+    {
+      "id": 3,
+      "name": "X2",
+      "role": "input"
+    },
+    {
+      "id": 4,
+      "name": "n0",
+      "role": "internal"
+    },
+    {
+      "id": 5,
+      "name": "C",
+      "role": "output"
+    },
+    {
+      "id": 6,
+      "name": "n2",
+      "role": "internal"
+    },
+    {
+      "id": 7,
+      "name": "S",
+      "role": "output"
+    },
+    {
+      "id": 8,
+      "name": "n4",
+      "role": "internal"
+    },
+    {
+      "id": 9,
+      "name": "n5",
+      "role": "internal"
+    },
+    {
+      "id": 10,
+      "name": "n6",
+      "role": "internal"
+    }
   ],
   "transistors": [
-    { "id": 0, "name": "M0", "type": "pmos", "gate": 2, "source": 0, "drain": 6, "bulk": 0 },
-    { "id": 1, "name": "M1", "type": "nmos", "gate": 2, "source": 6, "drain": 1, "bulk": 1 },
-    { "id": 2, "name": "M2", "type": "pmos", "gate": 3, "source": 0, "drain": 7, "bulk": 0 },
-    { "id": 3, "name": "M3", "type": "nmos", "gate": 3, "source": 7, "drain": 1, "bulk": 1 },
-    { "id": 4, "name": "M4", "type": "nmos", "gate": 2, "source": 4, "drain": 9, "bulk": 1 },
-    { "id": 5, "name": "M5", "type": "nmos", "gate": 3, "source": 9, "drain": 1, "bulk": 1 },
-    { "id": 6, "name": "M6", "type": "nmos", "gate": 6, "source": 4, "drain": 10, "bulk": 1 },
-    { "id": 7, "name": "M7", "type": "nmos", "gate": 7, "source": 10, "drain": 1, "bulk": 1 },
-    { "id": 8, "name": "M8", "type": "pmos", "gate": 2, "source": 0, "drain": 8, "bulk": 0 },
-    { "id": 9, "name": "M9", "type": "pmos", "gate": 3, "source": 0, "drain": 8, "bulk": 0 },
-    { "id": 10, "name": "M10", "type": "pmos", "gate": 6, "source": 8, "drain": 4, "bulk": 0 },
-    { "id": 11, "name": "M11", "type": "pmos", "gate": 7, "source": 8, "drain": 4, "bulk": 0 },
-    { "id": 12, "name": "M12", "type": "pmos", "gate": 2, "source": 0, "drain": 11, "bulk": 0 },
-    { "id": 13, "name": "M13", "type": "pmos", "gate": 3, "source": 11, "drain": 5, "bulk": 0 },
-    { "id": 14, "name": "M14", "type": "nmos", "gate": 6, "source": 5, "drain": 1, "bulk": 1 },
-    { "id": 15, "name": "M15", "type": "nmos", "gate": 7, "source": 5, "drain": 1, "bulk": 1 }
+    {
+      "id": 0,
+      "name": "M0",
+      "type": "nmos",
+      "gate": 2,
+      "source": 4,
+      "drain": 8,
+      "bulk": 1
+    },
+    {
+      "id": 1,
+      "name": "M1",
+      "type": "nmos",
+      "gate": 3,
+      "source": 8,
+      "drain": 1,
+      "bulk": 1
+    },
+    {
+      "id": 2,
+      "name": "M2",
+      "type": "pmos",
+      "gate": 2,
+      "source": 0,
+      "drain": 4,
+      "bulk": 0
+    },
+    {
+      "id": 3,
+      "name": "M3",
+      "type": "pmos",
+      "gate": 3,
+      "source": 0,
+      "drain": 4,
+      "bulk": 0
+    },
+    {
+      "id": 4,
+      "name": "M4",
+      "type": "nmos",
+      "gate": 4,
+      "source": 5,
+      "drain": 1,
+      "bulk": 1
+    },
+    {
+      "id": 5,
+      "name": "M5",
+      "type": "pmos",
+      "gate": 4,
+      "source": 0,
+      "drain": 5,
+      "bulk": 0
+    },
+    {
+      "id": 6,
+      "name": "M6",
+      "type": "nmos",
+      "gate": 2,
+      "source": 6,
+      "drain": 1,
+      "bulk": 1
+    },
+    {
+      "id": 7,
+      "name": "M7",
+      "type": "nmos",
+      "gate": 3,
+      "source": 6,
+      "drain": 1,
+      "bulk": 1
+    },
+    {
+      "id": 8,
+      "name": "M8",
+      "type": "pmos",
+      "gate": 2,
+      "source": 0,
+      "drain": 9,
+      "bulk": 0
+    },
+    {
+      "id": 9,
+      "name": "M9",
+      "type": "pmos",
+      "gate": 3,
+      "source": 9,
+      "drain": 6,
+      "bulk": 0
+    },
+    {
+      "id": 10,
+      "name": "M10",
+      "type": "nmos",
+      "gate": 6,
+      "source": 7,
+      "drain": 1,
+      "bulk": 1
+    },
+    {
+      "id": 11,
+      "name": "M11",
+      "type": "nmos",
+      "gate": 5,
+      "source": 7,
+      "drain": 1,
+      "bulk": 1
+    },
+    {
+      "id": 12,
+      "name": "M12",
+      "type": "pmos",
+      "gate": 6,
+      "source": 0,
+      "drain": 10,
+      "bulk": 0
+    },
+    {
+      "id": 13,
+      "name": "M13",
+      "type": "pmos",
+      "gate": 5,
+      "source": 10,
+      "drain": 7,
+      "bulk": 0
+    }
   ],
   "primitives": [
     {
-      "id": "I0",
+      "id": "G0",
       "kind": "cmos",
-      "label": "nX1",
-      "strength": "strong",
-      "output": 6,
-      "inputs": [2],
-      "pun": { "t": 0 },
-      "pdn": { "t": 1 }
+      "output": 4,
+      "inputs": [
+        2,
+        3
+      ],
+      "pun": {
+        "parallel": [
+          {
+            "t": 2
+          },
+          {
+            "t": 3
+          }
+        ]
+      },
+      "pdn": {
+        "series": [
+          {
+            "t": 0
+          },
+          {
+            "t": 1
+          }
+        ]
+      },
+      "strength": "strong"
     },
     {
-      "id": "I1",
+      "id": "G1",
       "kind": "cmos",
-      "label": "nX2",
-      "strength": "strong",
-      "output": 7,
-      "inputs": [3],
-      "pun": { "t": 2 },
-      "pdn": { "t": 3 }
+      "output": 5,
+      "inputs": [
+        4
+      ],
+      "pun": {
+        "t": 5
+      },
+      "pdn": {
+        "t": 4
+      },
+      "strength": "strong"
     },
     {
       "id": "G2",
       "kind": "cmos",
-      "label": "S",
-      "strength": "strong",
-      "output": 4,
-      "inputs": [2, 3, 6, 7],
+      "output": 6,
+      "inputs": [
+        2,
+        3
+      ],
       "pun": {
         "series": [
-          { "parallel": [{ "t": 8 }, { "t": 9 }] },
-          { "parallel": [{ "t": 10 }, { "t": 11 }] }
+          {
+            "t": 8
+          },
+          {
+            "t": 9
+          }
         ]
       },
       "pdn": {
         "parallel": [
-          { "series": [{ "t": 4 }, { "t": 5 }] },
-          { "series": [{ "t": 6 }, { "t": 7 }] }
+          {
+            "t": 6
+          },
+          {
+            "t": 7
+          }
         ]
-      }
+      },
+      "strength": "strong"
     },
     {
       "id": "G3",
       "kind": "cmos",
-      "label": "C",
-      "strength": "strong",
-      "output": 5,
-      "inputs": [2, 3, 6, 7],
-      "pun": { "series": [{ "t": 12 }, { "t": 13 }] },
-      "pdn": { "parallel": [{ "t": 14 }, { "t": 15 }] }
+      "output": 7,
+      "inputs": [
+        6,
+        5
+      ],
+      "pun": {
+        "series": [
+          {
+            "t": 12
+          },
+          {
+            "t": 13
+          }
+        ]
+      },
+      "pdn": {
+        "parallel": [
+          {
+            "t": 10
+          },
+          {
+            "t": 11
+          }
+        ]
+      },
+      "strength": "strong"
     }
   ],
-  "text": "swcirc 0.1.0 -- transistor netlist\ndesign: combinational\ninputs:  X1 X2\noutputs: S C\ntransistors: 16 (8 PMOS, 8 NMOS), 4 gates\nverified: yes (4 cases)\n\nPOWER\n  VDD = net 0\n  GND = net 1\n\nGATES\n  [I0] inverter, output nX1, input X1\n    PMOS M0: gate=X1 source=VDD drain=nX1 bulk=VDD\n    NMOS M1: gate=X1 source=nX1 drain=GND bulk=GND\n  [I1] inverter, output nX2, input X2\n    PMOS M2: gate=X2 source=VDD drain=nX2 bulk=VDD\n    NMOS M3: gate=X2 source=nX2 drain=GND bulk=GND\n  [G2] gate, output S, inputs X1 X2 nX1 nX2\n    PUN: series(parallel(M8 gate=X1, M9 gate=X2), parallel(M10 gate=nX1, M11 gate=nX2))\n    PDN: parallel(series(M4 gate=X1, M5 gate=X2), series(M6 gate=nX1, M7 gate=nX2))\n  [G3] gate, output C, inputs X1 X2 nX1 nX2\n    PUN: series(M12 gate=X1, M13 gate=X2)\n    PDN: parallel(M14 gate=nX1, M15 gate=nX2)\n\nTRANSISTORS\n  M0 pmos G=X1 S=VDD D=nX1 B=VDD\n  M1 nmos G=X1 S=nX1 D=GND B=GND\n  M2 pmos G=X2 S=VDD D=nX2 B=VDD\n  M3 nmos G=X2 S=nX2 D=GND B=GND\n  M4 nmos G=X1 S=S D=nS_mid1 B=GND\n  M5 nmos G=X2 S=nS_mid1 D=GND B=GND\n  M6 nmos G=nX1 S=S D=nS_mid2 B=GND\n  M7 nmos G=nX2 S=nS_mid2 D=GND B=GND\n  M8 pmos G=X1 S=VDD D=pS_mid B=VDD\n  M9 pmos G=X2 S=VDD D=pS_mid B=VDD\n  M10 pmos G=nX1 S=pS_mid D=S B=VDD\n  M11 pmos G=nX2 S=pS_mid D=S B=VDD\n  M12 pmos G=X1 S=VDD D=pC_mid B=VDD\n  M13 pmos G=X2 S=pC_mid D=C B=VDD\n  M14 nmos G=nX1 S=C D=GND B=GND\n  M15 nmos G=nX2 S=C D=GND B=GND\n\nNETS\n  VDD  power\n  GND  ground\n  X1   input\n  X2   input\n  S    output\n  C    output\n  nX1  internal\n  nX2  internal\n  pS_mid  internal\n  nS_mid1 internal\n  nS_mid2 internal\n  pC_mid  internal\n",
-  "spice": "* swcirc 0.1.0 -- transistor netlist\n* design: combinational, verified\n.SUBCKT swcirc X1 X2 S C\nM0 nX1 X1 VDD VDD PMOS\nM1 nX1 X1 GND GND NMOS\nM2 nX2 X2 VDD VDD PMOS\nM3 nX2 X2 GND GND NMOS\nM4 S X1 nS_mid1 GND NMOS\nM5 nS_mid1 X2 GND GND NMOS\nM6 S nX1 nS_mid2 GND NMOS\nM7 nS_mid2 nX2 GND GND NMOS\nM8 pS_mid X1 VDD VDD PMOS\nM9 pS_mid X2 VDD VDD PMOS\nM10 S nX1 pS_mid VDD PMOS\nM11 S nX2 pS_mid VDD PMOS\nM12 pC_mid X1 VDD VDD PMOS\nM13 C X2 pC_mid VDD PMOS\nM14 C nX1 GND GND NMOS\nM15 C nX2 GND GND NMOS\n.ENDS swcirc\n",
+  "text": "swcirc 0.1.0 -- transistor netlist\ndesign: combinational\ninputs:  X1 X2\noutputs: S C\ntransistors: 14 (7 PMOS, 7 NMOS), 4 gates\nverified: yes (8 checks)\n\nPOWER\n  VDD = net 0\n  GND = net 1\n\nPRIMITIVES\n  [G0] gate, output n0, inputs X1 X2\n    PUN: parallel(M2(gate=X1), M3(gate=X2))\n    PDN: series(M0(gate=X1), M1(gate=X2))\n    M2 PMOS: drain=n0 gate=X1 source=VDD bulk=VDD\n    M3 PMOS: drain=n0 gate=X2 source=VDD bulk=VDD\n    M0 NMOS: drain=n4 gate=X1 source=n0 bulk=GND\n    M1 NMOS: drain=GND gate=X2 source=n4 bulk=GND\n  [G1] inverter, output C, inputs n0\n    PUN: M5(gate=n0)\n    PDN: M4(gate=n0)\n    M5 PMOS: drain=C gate=n0 source=VDD bulk=VDD\n    M4 NMOS: drain=GND gate=n0 source=C bulk=GND\n  [G2] gate, output n2, inputs X1 X2\n    PUN: series(M8(gate=X1), M9(gate=X2))\n    PDN: parallel(M6(gate=X1), M7(gate=X2))\n    M8 PMOS: drain=n5 gate=X1 source=VDD bulk=VDD\n    M9 PMOS: drain=n2 gate=X2 source=n5 bulk=VDD\n    M6 NMOS: drain=GND gate=X1 source=n2 bulk=GND\n    M7 NMOS: drain=GND gate=X2 source=n2 bulk=GND\n  [G3] gate, output S, inputs n2 C\n    PUN: series(M12(gate=n2), M13(gate=C))\n    PDN: parallel(M10(gate=n2), M11(gate=C))\n    M12 PMOS: drain=n6 gate=n2 source=VDD bulk=VDD\n    M13 PMOS: drain=S gate=C source=n6 bulk=VDD\n    M10 NMOS: drain=GND gate=n2 source=S bulk=GND\n    M11 NMOS: drain=GND gate=C source=S bulk=GND\n\nTRANSISTORS\n  M0 nmos\n    gate=X1 source=n0 drain=n4 bulk=GND\n  M1 nmos\n    gate=X2 source=n4 drain=GND bulk=GND\n  M2 pmos\n    gate=X1 source=VDD drain=n0 bulk=VDD\n  M3 pmos\n    gate=X2 source=VDD drain=n0 bulk=VDD\n  M4 nmos\n    gate=n0 source=C drain=GND bulk=GND\n  M5 pmos\n    gate=n0 source=VDD drain=C bulk=VDD\n  M6 nmos\n    gate=X1 source=n2 drain=GND bulk=GND\n  M7 nmos\n    gate=X2 source=n2 drain=GND bulk=GND\n  M8 pmos\n    gate=X1 source=VDD drain=n5 bulk=VDD\n  M9 pmos\n    gate=X2 source=n5 drain=n2 bulk=VDD\n  M10 nmos\n    gate=n2 source=S drain=GND bulk=GND\n  M11 nmos\n    gate=C source=S drain=GND bulk=GND\n  M12 pmos\n    gate=n2 source=VDD drain=n6 bulk=VDD\n  M13 pmos\n    gate=C source=n6 drain=S bulk=VDD\n\nNETS\n  VDD      net 0   vdd\n  GND      net 1   gnd\n  X1       net 2   input\n  X2       net 3   input\n  n0       net 4   internal\n  C        net 5   output\n  n2       net 6   internal\n  S        net 7   output\n  n4       net 8   internal\n  n5       net 9   internal\n  n6       net 10  internal\n",
+  "spice": "* swcirc 0.1.0 -- transistor netlist\n* design: combinational, verified\n.SUBCKT swcirc X1 X2 S C\nM0 n4 X1 n0 GND NMOS\nM1 GND X2 n4 GND NMOS\nM2 n0 X1 VDD VDD PMOS\nM3 n0 X2 VDD VDD PMOS\nM4 GND n0 C GND NMOS\nM5 C n0 VDD VDD PMOS\nM6 GND X1 n2 GND NMOS\nM7 GND X2 n2 GND NMOS\nM8 n5 X1 VDD VDD PMOS\nM9 n2 X2 n5 VDD PMOS\nM10 GND n2 S GND NMOS\nM11 GND C S GND NMOS\nM12 n6 n2 VDD VDD PMOS\nM13 S C n6 VDD PMOS\n.ENDS swcirc\n",
   "warnings": []
 }

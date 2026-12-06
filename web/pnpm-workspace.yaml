@@ -1,0 +1,6 @@
+# pnpm settings for the web application.
+#
+# Only esbuild's platform-binary postinstall script is allowed to run; every
+# other dependency build script stays blocked.
+allowBuilds:
+  esbuild: true

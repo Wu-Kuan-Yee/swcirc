@@ -21,6 +21,16 @@ const reference = JSON.parse(
   readFileSync(join(root, "web", "src", "i18n", "en.json"), "utf8"),
 );
 
+// Languages declared in the UI catalogue (languages.ts), excluding the
+// English reference locale.
+const catalogueSource = readFileSync(
+  join(root, "web", "src", "i18n", "languages.ts"),
+  "utf8",
+);
+const declared = [...catalogueSource.matchAll(/code:\s*"([^"]+)"/g)]
+  .map((match) => match[1])
+  .filter((code) => code !== "en");
+
 const referenceKeys = Object.keys(reference).sort();
 const placeholderPattern = /\{[a-zA-Z][a-zA-Z0-9_]*\}/g;
 
@@ -35,6 +45,11 @@ const files = readdirSync(localeDir)
 
 if (files.length === 0) {
   problems.push("no locale files found in web/src/i18n/locales");
+}
+for (const code of declared) {
+  if (!files.includes(`${code}.json`)) {
+    problems.push(`${code}: locale file missing (declared in languages.ts)`);
+  }
 }
 
 for (const file of files) {
@@ -81,5 +96,5 @@ if (problems.length > 0) {
 }
 
 console.log(
-  `i18n OK: ${files.length - 1} translations match ${referenceKeys.length} English keys`,
+  `i18n OK: ${files.length} translations match ${referenceKeys.length} English keys`,
 );

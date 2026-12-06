@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>swcirc</title>
+    <meta
+      name="description"
+      content="swcirc synthesises static complementary CMOS transistor netlists from Boolean design equations and minimises the transistor count."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f7f9fc" />
+    <meta name="application-name" content="swcirc" />
+
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+
+    <!-- Apply the saved theme before the first paint to avoid a flash of the
+         wrong colour scheme. Storage can be unavailable; the script and the
+         stylesheet both fall back to the operating system preference. -->
+    <script>
+      (function () {
+        try {
+          var theme = window.localStorage.getItem("swcirc.theme");
+          var root = document.documentElement;
+          if (theme === "light" || theme === "dark") {
+            root.dataset.theme = theme;
+            root.style.colorScheme = theme;
+          }
+          var language = window.localStorage.getItem("swcirc.language");
+          if (language && language !== "auto") {
+            root.lang = language;
+          }
+          var dark =
+            theme === "dark" ||
+            (theme !== "light" &&
+              window.matchMedia &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", dark ? "#0b1220" : "#f7f9fc");
+        } catch (error) {
+          /* Private browsing modes may deny storage access. */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <noscript>
+      <div
+        style="
+          max-width: 44rem;
+          margin: 0 auto;
+          padding: 32px 20px;
+          font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+          color: #1f2937;
+        "
+      >
+        <h1 style="font-size: 1.4rem; margin: 0 0 12px">swcirc</h1>
+        <p style="line-height: 1.6; margin: 0">
+          This application needs JavaScript and WebAssembly to synthesise
+          circuits. Please enable JavaScript in your browser and reload the
+          page.
+        </p>
+      </div>
+    </noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

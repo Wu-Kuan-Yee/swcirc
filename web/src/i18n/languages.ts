@@ -59,7 +59,7 @@ export function detectLanguage(): string {
       (l) => l.code.toLowerCase() === normalized.toLowerCase(),
     );
     if (exact) return exact.code;
-    const base = normalized.split("-")[0].toLowerCase();
+    const base = (normalized.split("-")[0] ?? "").toLowerCase();
     const baseMatch = LANGUAGES.find(
       (l) => l.code.toLowerCase() === base,
     );

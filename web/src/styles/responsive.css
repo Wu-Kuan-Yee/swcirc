@@ -1,0 +1,176 @@
+/* Responsive and input-modality adjustments. */
+
+/* ------------------------------------------------------------- tablet */
+
+@media (max-width: 959px) {
+  .result-scroll {
+    overflow: visible;
+  }
+
+  .schematic-scroll {
+    max-height: none;
+  }
+
+  .schematic-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  }
+}
+
+/* -------------------------------------------------------------- phone */
+
+@media (max-width: 639px) {
+  .app-header-inner {
+    gap: 8px;
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+
+  .brand-logo {
+    width: 30px;
+    height: 30px;
+  }
+
+  .brand-tagline {
+    display: none;
+  }
+
+  .header-controls {
+    gap: 2px;
+  }
+
+  .language-select {
+    max-width: 8.5rem;
+  }
+
+  .app-main {
+    gap: 14px;
+    padding-top: 10px;
+    padding-bottom: 18px;
+  }
+
+  /* The synthesize action stays reachable while the design pane scrolls. */
+  .editor-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin-top: 4px;
+    padding: 10px 0;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .editor-footer .synthesize-button {
+    flex: 1 1 180px;
+  }
+
+  .editor-status {
+    flex: 1 1 120px;
+  }
+
+  .result-summary {
+    padding: 12px;
+  }
+
+  .tab {
+    padding: 11px 12px;
+  }
+
+  .table-scroll {
+    max-height: none;
+  }
+
+  .code-block {
+    max-height: none;
+    padding: 12px;
+    font-size: 0.79rem;
+  }
+
+  .help-dialog {
+    width: calc(100vw - 20px);
+    max-height: calc(100dvh - 24px);
+  }
+
+  .dialog-card {
+    max-height: calc(100dvh - 24px);
+  }
+
+  .dialog-body {
+    padding: 14px;
+  }
+
+  .app-footer-inner {
+    gap: 4px 0;
+  }
+
+  .footer-model::before,
+  .footer-offline::before {
+    content: none;
+    margin: 0;
+  }
+
+  .footer-item {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand-name {
+    font-size: 1.02rem;
+  }
+
+  .language-select {
+    max-width: 7rem;
+  }
+
+  .shortcut {
+    display: none;
+  }
+
+  .schematic-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ------------------------------------------------------- touch controls */
+
+@media (pointer: coarse), (max-width: 639px) {
+  .button,
+  .control,
+  .segment,
+  .tab,
+  .sort-button {
+    min-height: 44px;
+  }
+
+  .icon-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .skip-link {
+    min-height: 44px;
+  }
+
+  .code-input {
+    font-size: 16px;
+  }
+}
+
+/* iOS zooms the page when a smaller font is focused in a text field. */
+@supports (-webkit-touch-callout: none) {
+  .code-input {
+    font-size: 16px;
+  }
+}
+
+/* --------------------------------------------------------- wide screens */
+
+@media (min-width: 1500px) {
+  .app-main {
+    gap: 0;
+  }
+
+  .schematic-grid {
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  }
+}

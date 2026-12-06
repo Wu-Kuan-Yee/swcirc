@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "error": {
     "kind": "parse",
-    "message": "unrecognised function 'annd'",
-    "line": 3,
+    "message": "unknown function 'annd'; expected not, and, or, nand, nor, xor, xnor, mux or buf",
+    "line": 2,
     "column": 5,
-    "snippet": "Y = annd(X1, X2);"
+    "snippet": "Y = annd(X, X);"
   }
 }
