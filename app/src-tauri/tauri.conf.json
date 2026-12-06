@@ -33,7 +33,6 @@
     "publisher": "swcirc",
     "shortDescription": "Transistor-level circuit synthesis from Boolean equations",
     "longDescription": "swcirc turns Boolean design equations into a static CMOS transistor netlist: the smallest network of PMOS and NMOS transistors that implements the requested logic, verified by switch-level simulation before it is reported.",
-    "homepage": "https://github.com/swcirc/swcirc",
     "copyright": "MIT licensed",
     "license": "MIT",
     "licenseFile": "../../LICENSE",

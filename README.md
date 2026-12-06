@@ -133,13 +133,23 @@ node scripts/check-i18n.mjs     # translation consistency
 
 | Item | Status |
 | --- | --- |
-| Rust CLI (native, any supported target) | working |
-| WASM engine + browser UI (32 languages) | working, verified in a real browser |
-| Tauri desktop shell (macOS build verified) | working; Windows/Linux projects included and built by CI |
-| Android project | included; APK build requires an Android SDK with the API level used by the project |
-| iOS project | included; a build requires Xcode signing (no provisioning profile ships with the project) |
-| HarmonyOS NEXT project | included; unsigned HAP builds, signed HAP requires a signing profile in DevEco Studio |
+| Rust CLI (native, any supported target) | working; cross-compiles for `aarch64`/`riscv64` Linux, FreeBSD, Apple silicon, WASI and more |
+| WASM engine + browser UI (32 languages) | working; verified in a real browser (schematic, tables, exports, errors, all example designs) |
+| Tauri desktop app | macOS `.app` bundle builds and embeds the real frontend; Windows/Linux bundles are built by CI |
+| Android project | included; the sandboxed build machine's SDK lacks the required platform, CI builds the APK |
+| iOS project | included; building an `.ipa` requires an Apple signing profile, which is intentionally not shipped |
+| HarmonyOS NEXT project | unsigned `.hap` with the inline engine builds and is verified; signing needs a local profile |
 | CI workflows | included (Rust, WebAssembly, web, cross targets, desktop bundles, Android, iOS) |
+
+Verified build artifacts from the reference environment:
+
+- `app/src-tauri/target/release/bundle/macos/swcirc.app` — desktop application
+  with the real engine embedded;
+- `dist/swcirc-0.1.0-entry-default-unsigned.hap` — HarmonyOS NEXT package
+  (installable after signing with your own profile);
+- `web/dist` — complete static browser application, and
+  `web/dist-standalone` — the same application with the engine inlined as
+  base64 for WebViews that cannot fetch a separate module.
 
 ## License
 
