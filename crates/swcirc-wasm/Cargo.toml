@@ -14,5 +14,3 @@ path = "src/lib.rs"
 [dependencies]
 swcirc-core = { path = "../swcirc-core" }
 
-[lints]
-workspace = true
