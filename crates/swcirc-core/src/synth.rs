@@ -28,7 +28,12 @@ use crate::spnet::{compile_shape, shapes, Insn, SpTree};
 use crate::truth::TruthTable;
 
 /// Maximum number of variables for which the exact search is attempted.
-pub const MAX_EXACT_VARS: u8 = 6;
+///
+/// The state space of the exact search grows with the number of Boolean
+/// functions of the design's variables; four variables is the largest size for
+/// which the default budgets are useful in practice. Larger designs are
+/// rejected with a clear limit error instead of exhausting memory or time.
+pub const MAX_EXACT_VARS: u8 = 4;
 
 /// Search effort presets.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -92,9 +97,6 @@ pub struct Options {
     pub max_leaves: u8,
     /// Upper limit on the transistor count of a solution.
     pub max_cost: u32,
-    /// Allow falling back to structural synthesis when the exact search is
-    /// too expensive.
-    pub allow_heuristic: bool,
     /// Override the state budget derived from `effort`.
     pub max_states: Option<u64>,
     /// Maximum number of gates in a synthesised network (None = unlimited).
@@ -107,7 +109,6 @@ impl Default for Options {
             effort: Effort::Balanced,
             max_leaves: 4,
             max_cost: 160,
-            allow_heuristic: true,
             max_states: None,
             max_gates: None,
         }
@@ -257,11 +258,8 @@ pub fn synthesize(targets: &[TruthTable], opts: Options) -> Result<Network> {
                         return Ok(network);
                     }
                     SearchOutcome::BudgetExhausted { expanded, .. } => {
-                        if !opts.allow_heuristic {
-                            return Err(Error::limit(format!(
-                                "exact search did not finish within {budget} states ({expanded} expanded); increase the effort or simplify the design"
-                            )));
-                        }
+                        // The best-first phase already found a valid, verified
+                        // network; only its minimality could not be proven.
                         network.expanded = expanded;
                         network.optimal = false;
                         network.primary_indices = primary_indices;
@@ -293,46 +291,18 @@ pub fn synthesize(targets: &[TruthTable], opts: Options) -> Result<Network> {
                         expanded,
                         candidates,
                     } => {
-                        if !opts.allow_heuristic {
-                            return Err(Error::limit(format!(
-                                "exact search did not finish within {budget} states ({expanded} expanded, {candidates} candidates); increase the effort or simplify the design"
-                            )));
-                        }
-                        let mut network =
-                            heuristic(targets, &projected, &primary_indices, compact_vars, opts)?;
-                        network.warnings.push(format!(
-                            "exact search exceeded its {budget}-state budget after {expanded} states; the reported network is a structural heuristic and is not proven minimal"
-                        ));
-                        return Ok(network);
+                        return Err(Error::limit(format!(
+                            "exact synthesis did not finish within the {budget}-state budget ({expanded} states expanded, {candidates} candidates evaluated); use --effort exhaustive or simplify the design"
+                        )));
                     }
                 }
             }
         }
     }
 
-    if !opts.allow_heuristic {
-        return Err(Error::limit(format!(
-            "design depends on {compact_vars} variables; exact search is limited to {MAX_EXACT_VARS}"
-        )));
-    }
-    let mut network = heuristic(targets, &projected, &primary_indices, compact_vars, opts)?;
-    network.warnings.push(format!(
-        "design depends on {compact_vars} variables; exact search is limited to {MAX_EXACT_VARS}, so the reported network is a structural heuristic and is not proven minimal"
-    ));
-    Ok(network)
-}
-
-/// Build a network with the standard BDD-based structural heuristic.
-fn heuristic(
-    _targets: &[TruthTable],
-    _projected: &[TruthTable],
-    _primary_indices: &[usize],
-    _compact_vars: u8,
-    _opts: Options,
-) -> Result<Network> {
-    Err(Error::synthesis(
-        "structural synthesis is not available in this build",
-    ))
+    Err(Error::limit(format!(
+        "the design depends on {compact_vars} input/state variables; exact synthesis currently supports at most {MAX_EXACT_VARS}"
+    )))
 }
 
 // ---------------------------------------------------------------------------

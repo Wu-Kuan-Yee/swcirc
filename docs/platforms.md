@@ -678,10 +678,10 @@ setting the platform-specific secrets described above.
 
 Known limitations:
 
-- **Synthesis size**: exact transistor minimisation is practical for small
-  designs (roughly 4–6 input/state bits); larger designs use the structural
-  mapper (up to 16–20 bits depending on the functions) and are reported as
-  *not proven minimal*. See [input-language.md](input-language.md#6-limits).
+- **Synthesis size**: exact transistor minimisation is supported for designs
+  that depend on at most four input/state variables; larger designs are
+  rejected with a `limit` error (there is no structural mapper in this
+  release). See [input-language.md](input-language.md#6-limits).
 - **No server component by design**: there is no HTTP API, database or user
   account. Anything that needs a server (shared projects, accounts) is out of
   scope and would be a separate service around the CLI.

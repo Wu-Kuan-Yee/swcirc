@@ -59,7 +59,7 @@ document.
   "gates": 4,                   // complementary CMOS gates (inverters included)
   "inverters": 1,
   "search": {
-    "mode": "exact" | "heuristic",
+    "mode": "exact",
     "optimal": true,            // true only when minimality was proven
     "expanded": 128,            // search states expanded
     "candidates": 2048,         // gate candidates evaluated
@@ -76,6 +76,8 @@ document.
 `stats.transistors` equals `pmos + nmos`. Storage elements are included in the
 counts; `gates` counts complementary CMOS gates only (transmission gates and
 the storage-element primitives are counted through their own transistors).
+`search.mode` is currently always `exact`; a future structural mapper would add
+a `heuristic` value.
 
 ## `nets`
 

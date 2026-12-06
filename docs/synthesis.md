@@ -87,14 +87,28 @@ If the state budget of the selected effort level runs out before either of
 these completes, the valid best-first network is still returned, with
 `optimal: false` and a warning. The user can retry with a larger effort level.
 
-### 3.2 Structural fallback
+### 3.2 Designs beyond the exact search
 
-Designs that depend on more than six input/state variables cannot use the exact
-search (the number of reachable function sets grows with the number of
-functions, `2^(2^n)`). Such designs are mapped with a structural heuristic and
-reported with `mode: "heuristic"` and `optimal: false`. The heuristic builds
-one static CMOS gate per function node of a shared decomposition, still
-verifying the result at switch level.
+The number of Boolean functions of `n` variables is `2^(2^n)`, and a search
+state is a set of such functions, so the exact engine is limited in practice by
+the number of variables in the design. The current engine performs the exact
+search for designs that depend on at most **four input/state variables**
+(`MAX_EXACT_VARS` in `crates/swcirc-core/src/synth.rs`); all designs in
+`examples/` are well within this limit (the largest, the full adder and the
+counter, use three variables).
+
+Designs that need more variables are rejected with a `limit` error naming the
+limit. There is deliberately no silent heuristic fallback in this release: the
+netlist format, the verifier and the reporting layers already support larger
+circuits, but a structural mapper for them would be a separate synthesis
+algorithm. Returning a clearly reported "unsupported" error is preferable to
+returning a non-minimal circuit.
+
+Even within four variables the search is exponential, which is why it is
+bounded by the effort preset. If the lower-bound proof does not finish, the
+best network found so far is returned (verified, `optimal: false`); if even the
+best-first phase cannot find any network within its budget, the run stops with
+a limit error that suggests a larger effort.
 
 ### 3.3 What "minimum" means
 
@@ -148,18 +162,21 @@ The number of checks performed is reported in `stats.verification.checks`.
 
 ## 6. Complexity and limits
 
-- Up to 20 input/state variables can be evaluated (truth tables of up to 1 Mbit
-  per function).
-- Exact minimisation is attempted for designs with at most 6 variables; larger
-  designs use the structural fallback. The exact search is exponential in the
-  worst case, which is why it is bounded by an effort-dependent state budget.
+- Up to 20 input/state variables can be parsed and evaluated (truth tables of
+  up to 1 Mbit per function).
+- Exact minimisation is supported for designs that depend on at most 4
+  input/state variables. Designs that need more are rejected with a `limit`
+  error; there is no structural fallback in this release.
+- Within the limit the search is exponential in the worst case and is bounded
+  by the effort-dependent state budget.
 - The reported transistor counts therefore have the following meaning:
 
 | Case | `search.mode` | `search.optimal` | Meaning |
 | --- | --- | --- | --- |
 | search proved minimality | `exact` | `true` | smallest in the model |
 | search found a solution, proof incomplete | `exact` | `false` | valid, verified, best known |
-| too many variables for exact search | `heuristic` | `false` | valid, verified structural mapping |
+| design needs more than 4 variables | — | — | no netlist; `limit` error names the limit |
+| state budget exhausted before any network was found | — | — | no netlist; `limit` error suggests a larger effort |
 
 ## 7. Known exact results produced by the tool
 

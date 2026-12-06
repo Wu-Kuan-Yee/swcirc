@@ -122,17 +122,22 @@ arbitrary expressions.
 The engine evaluates functions over all `n` input+state bits, so `n` is
 bounded by the configuration:
 
-- exact multi-level transistor minimisation: small `n` (typically up to 4-6
-  input/state bits), because the search grows with the number of distinct
-  Boolean functions;
-- larger designs (up to 16-20 input/state bits, depending on function
-  complexity) are mapped structurally with a BDD-based heuristic and reported
-  as *not proven minimal*;
+- up to 20 input/state bits can be parsed and evaluated (truth tables of up to
+  1 Mbit per function);
+- exact transistor minimisation is supported for designs that depend on at most
+  **4 input/state variables** — every example in this document is within that
+  limit;
+- designs that need more variables are rejected with a `limit` error; the
+  current engine has no structural fallback for them (returning a clearly
+  reported error is preferred over returning a non-minimal circuit);
+- within the limit, the exact search is bounded by the selected effort; if the
+  minimality proof does not finish, the best verified network is returned and
+  marked *not proven minimal*;
 - malformed or unsupported designs produce a diagnostic instead of a netlist.
 
-These limits are technical, not conceptual: the netlist format and the model
-support arbitrarily large circuits, and the limits can be raised by rebuilding
-the engine with larger budgets.
+These limits are technical, not conceptual: the netlist format, the verifier
+and the report layer support arbitrarily large circuits; a structural mapper
+can be added without changing those layers.
 
 ## 7. Examples
 

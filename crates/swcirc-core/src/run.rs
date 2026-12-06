@@ -82,7 +82,6 @@ pub fn synthesize_design(source: &str, options: &Options) -> Result<Circuit> {
             effort: options.effort,
             max_leaves: options.max_leaves,
             max_cost: options.max_cost,
-            allow_heuristic: true,
             max_states: None,
             max_gates: None,
         },
