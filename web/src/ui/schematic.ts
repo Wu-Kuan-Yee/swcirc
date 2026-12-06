@@ -26,11 +26,11 @@ interface CellMetrics {
   height: number;
 }
 
-const FULL_CELL: CellMetrics = { width: 108, height: 60 };
-const COMPACT_CELL: CellMetrics = { width: 92, height: 52 };
+const CELL_HEIGHT = 64;
 const PARALLEL_GAP = 22;
-const BUS_GAP = 11;
+const BUS_GAP = 12;
 const LABEL_FONT_WIDTH = 5.7;
+const CELL_MARGIN = 10;
 
 interface SchematicContext {
   netById: ReadonlyMap<number, Net>;
@@ -108,6 +108,246 @@ function text(
   });
   parent.appendChild(element);
   return element;
+}
+
+function netLabelWidth(name: string): number {
+  return Math.min(180, name.length * LABEL_FONT_WIDTH);
+}
+
+function collectTransistorIds(node: SpNode, out: number[]): void {
+  if ("t" in node) {
+    out.push(node.t);
+    return;
+  }
+  if ("series" in node) {
+    for (const child of node.series) collectTransistorIds(child, out);
+    return;
+  }
+  for (const child of node.parallel) collectTransistorIds(child, out);
+}
+
+function singleLeafId(node: SpNode): number | null {
+  return "t" in node ? node.t : null;
+}
+
+/**
+ * Cell metrics for one transistor symbol.
+ *
+ * The electrical connection points of a cell are exactly its horizontal
+ * centre on the top and bottom edges. The width is chosen so that the gate net
+ * label always fits left of the channel, which keeps the drawing readable for
+ * long internal net names without overlapping neighbouring cells.
+ */
+function cellForPrimitive(
+  primitive: CmosPrimitive,
+  context: SchematicContext,
+): CellMetrics {
+  const ids: number[] = [];
+  collectTransistorIds(primitive.pun, ids);
+  collectTransistorIds(primitive.pdn, ids);
+  let widest = "X".length;
+  for (const id of ids) {
+    const transistor = context.transistorById.get(id);
+    if (!transistor) continue;
+    widest = Math.max(
+      widest,
+      context.netName(transistor.gate).length,
+      transistor.name.length,
+    );
+  }
+  const gateLabel = netLabelWidth("W".repeat(widest));
+  return {
+    width: Math.max(116, 2 * (gateLabel + 2 * CELL_MARGIN + 16)),
+    height: CELL_HEIGHT,
+  };
+}
+
+/**
+ * Draw a vertical MOSFET.
+ *
+ * Contract: the source terminal is the top edge centre of the cell, the drain
+ * terminal is the bottom edge centre. The parent series/parallel drawing code
+ * relies on this so that every wire ends exactly on a terminal.
+ */
+function drawTransistor(
+  parent: Node,
+  x: number,
+  y: number,
+  transistor: Transistor,
+  cell: CellMetrics,
+  context: SchematicContext,
+  mirror = false,
+): void {
+  const cx = x + cell.width / 2;
+  const top = y + 9;
+  const bottom = y + cell.height - 9;
+  const middle = y + cell.height / 2;
+  const gateBarX = mirror ? cx + 11 : cx - 11;
+  const gateStart = mirror ? x + cell.width - CELL_MARGIN : x + CELL_MARGIN;
+  const anchor: "start" | "end" = mirror ? "end" : "start";
+  const deviceClass = transistor.type === "pmos" ? "sch-channel-pmos" : "sch-channel-nmos";
+
+  // Source and drain leads up to the cell's connection points. The small
+  // filled dots make the device terminals explicit, so it is obvious that the
+  // surrounding wires really land on a pin.
+  line(parent, cx, y, cx, top, "sch-wire");
+  line(parent, cx, bottom, cx, y + cell.height, "sch-wire");
+  junction(parent, cx, y);
+  junction(parent, cx, y + cell.height);
+
+  // The channel is slightly heavier than the leads so the device reads as a
+  // transistor symbol at small sizes.
+  parent.appendChild(
+    svgEl("line", {
+      class:
+        transistor.weak === true
+          ? `sch-channel ${deviceClass} sch-channel-weak`
+          : `sch-channel ${deviceClass}`,
+      attrs: { x1: cx, y1: top, x2: cx, y2: bottom },
+    }),
+  );
+
+  // Gate bar parallel to the channel.
+  parent.appendChild(
+    svgEl("line", {
+      class: "sch-gate-bar",
+      attrs: { x1: gateBarX, y1: top + 2, x2: gateBarX, y2: bottom - 2 },
+    }),
+  );
+
+  // Gate lead and, for PMOS, the inversion bubble.
+  if (transistor.type === "pmos") {
+    const bubbleX = mirror ? gateBarX + 4.5 : gateBarX - 4.5;
+    circle(parent, bubbleX, middle, 4.5, "sch-bubble sch-bubble-pmos");
+    line(
+      parent,
+      gateStart,
+      middle,
+      mirror ? gateBarX + 9 : gateBarX - 9,
+      middle,
+      "sch-wire",
+    );
+  } else {
+    line(parent, gateStart, middle, gateBarX, middle, "sch-wire");
+  }
+
+  text(
+    parent,
+    gateStart,
+    middle - 7,
+    context.netName(transistor.gate),
+    "sch-text sch-text-gate",
+    anchor,
+  );
+  const name = text(
+    parent,
+    gateStart,
+    middle + 16,
+    transistor.name,
+    transistor.weak === true ? "sch-text sch-text-name is-weak" : "sch-text sch-text-name",
+    anchor,
+  );
+  if (transistor.weak === true) {
+    name.setAttribute("aria-label", `${transistor.name} (${t("table.weak")})`);
+    const badge = svgEl("g", {
+      class: "sch-weak-flag",
+      attrs: { "aria-hidden": "true" },
+    });
+    const badgeX = mirror ? cx - 11 : cx + 11;
+    circle(badge, badgeX, top + 2, 5.5, "sch-weak-dot");
+    text(badge, badgeX, top + 5, "W", "sch-weak-letter", "middle");
+    parent.appendChild(badge);
+  }
+}
+
+function junction(parent: Node, x: number, y: number): void {
+  circle(parent, x, y, 2.6, "sch-node-dot");
+}
+
+function drawNetwork(
+  parent: Node,
+  node: SpNode,
+  x: number,
+  y: number,
+  cell: CellMetrics,
+  context: SchematicContext,
+  mirror = false,
+): void {
+  if ("t" in node) {
+    const transistor = context.transistorById.get(node.t);
+    if (transistor) drawTransistor(parent, x, y, transistor, cell, context, mirror);
+    return;
+  }
+
+  if ("series" in node) {
+    const box = measureNode(node, cell);
+    const axis = x + box.width / 2;
+    let offset = 0;
+    let previous: SpNode | null = null;
+    for (const child of node.series) {
+      const childBox = measureNode(child, cell);
+      const childX = x + (box.width - childBox.width) / 2;
+      drawNetwork(parent, child, childX, y + offset, cell, context);
+      if (previous) {
+        const join = intersect(
+          boundary(previous, context).bottom,
+          boundary(child, context).top,
+        );
+        const name = singleNetName(join, context);
+        if (name !== null) {
+          text(parent, axis + 10, y + offset + 4, name, "sch-text sch-text-node");
+        }
+      }
+      previous = child;
+      offset += childBox.height;
+    }
+    return;
+  }
+
+  // Parallel connection: top and bottom buses, one vertical branch per child.
+  const box = measureNode(node, cell);
+  const busTop = y + BUS_GAP;
+  const busBottom = y + box.height - BUS_GAP;
+  const centerX = x + box.width / 2;
+  const centers: number[] = [];
+  const heights: number[] = [];
+  let cursor = x;
+
+  node.parallel.forEach((child, index) => {
+    const childBox = measureNode(child, cell);
+    // Mirror every second direct leaf so that its gate faces outwards; this
+    // keeps gate labels out of the connection loop and reads like a proper
+    // parallel device pair.
+    const childMirror = index % 2 === 1 && "t" in child;
+    drawNetwork(parent, child, cursor, busTop, cell, context, childMirror);
+    centers.push(cursor + childBox.width / 2);
+    heights.push(childBox.height);
+    cursor += childBox.width;
+    if (index < node.parallel.length - 1) cursor += PARALLEL_GAP;
+  });
+
+  const firstCenter = centers[0] ?? centerX;
+  const lastCenter = centers[centers.length - 1] ?? centerX;
+  const busStart = Math.min(firstCenter, centerX);
+  const busEnd = Math.max(lastCenter, centerX);
+  line(parent, busStart, busTop, busEnd, busTop, "sch-wire");
+  line(parent, busStart, busBottom, busEnd, busBottom, "sch-wire");
+  line(parent, centerX, y, centerX, busTop, "sch-wire");
+  line(parent, centerX, busBottom, centerX, y + box.height, "sch-wire");
+
+  // Shorter branches get a drop wire down to the bottom bus.
+  centers.forEach((childCenter, index) => {
+    const childBottom = busTop + (heights[index] ?? 0);
+    if (childBottom < busBottom - 0.01) {
+      line(parent, childCenter, childBottom, childCenter, busBottom, "sch-wire");
+    }
+    junction(parent, childCenter, busTop);
+    junction(parent, childCenter, busBottom);
+  });
+  if (centerX > busStart + 0.01 && centerX < busEnd - 0.01) {
+    junction(parent, centerX, busTop);
+    junction(parent, centerX, busBottom);
+  }
 }
 
 function formatNetList(ids: readonly number[], context: SchematicContext): string {
@@ -190,246 +430,195 @@ function singleNetName(nets: ReadonlySet<number>, context: SchematicContext): st
   return id === undefined ? null : context.netName(id);
 }
 
-function drawTransistor(
-  parent: Node,
-  x: number,
-  y: number,
-  transistor: Transistor,
-  cell: CellMetrics,
-  context: SchematicContext,
-): void {
-  const channelX = x + cell.width - 30;
-  const top = y + 6;
-  const bottom = y + cell.height - 6;
-  const middle = y + cell.height / 2;
-  const gateBarX = channelX - 9;
-  const deviceClass = transistor.type === "pmos" ? "sch-channel-pmos" : "sch-channel-nmos";
-
-  line(parent, channelX, y, channelX, top, "sch-wire");
-  line(parent, channelX, bottom, channelX, y + cell.height, "sch-wire");
-
-  // The channel is slightly heavier than the leads so the device reads as a
-  // transistor symbol at small sizes.
-  parent.appendChild(
-    svgEl("line", {
-      class:
-        transistor.weak === true
-          ? `sch-channel ${deviceClass} sch-channel-weak`
-          : `sch-channel ${deviceClass}`,
-      attrs: {
-        x1: channelX,
-        y1: top,
-        x2: channelX,
-        y2: bottom,
-      },
-    }),
-  );
-
-  parent.appendChild(
-    svgEl("line", {
-      class: "sch-gate-bar",
-      attrs: {
-        x1: gateBarX,
-        y1: top + 3,
-        x2: gateBarX,
-        y2: bottom - 3,
-      },
-    }),
-  );
-
-  if (transistor.type === "pmos") {
-    circle(parent, gateBarX - 4.5, middle, 4.5, "sch-bubble sch-bubble-pmos");
-    line(parent, x + 16, middle, gateBarX - 9.5, middle, "sch-wire");
-  } else {
-    line(parent, x + 16, middle, gateBarX, middle, "sch-wire");
-  }
-
-  text(parent, x + 16, middle - 7, context.netName(transistor.gate), "sch-text sch-text-gate");
-  const name = text(
-    parent,
-    x + 16,
-    middle + 15,
-    transistor.name,
-    transistor.weak === true ? "sch-text sch-text-name is-weak" : "sch-text sch-text-name",
-  );
-  if (transistor.weak === true) {
-    name.setAttribute("aria-label", `${transistor.name} (${t("table.weak")})`);
-    const badge = svgEl("g", {
-      class: "sch-weak-flag",
-      attrs: { "aria-hidden": "true" },
-    });
-    circle(badge, channelX + 10, top + 3, 5.5, "sch-weak-dot");
-    text(badge, channelX + 10, top + 6, "W", "sch-weak-letter", "middle");
-    parent.appendChild(badge);
-  }
-}
-
-function drawNetwork(
-  parent: Node,
-  node: SpNode,
-  x: number,
-  y: number,
-  cell: CellMetrics,
-  context: SchematicContext,
-): void {
-  if ("t" in node) {
-    const transistor = context.transistorById.get(node.t);
-    if (transistor) drawTransistor(parent, x, y, transistor, cell, context);
-    return;
-  }
-
-  if ("series" in node) {
-    const box = measureNode(node, cell);
-    let offset = 0;
-    let previous: SpNode | null = null;
-    for (const child of node.series) {
-      const childBox = measureNode(child, cell);
-      const childX = x + (box.width - childBox.width) / 2;
-      drawNetwork(parent, child, childX, y + offset, cell, context);
-      if (previous) {
-        const join = intersect(
-          boundary(previous, context).bottom,
-          boundary(child, context).top,
-        );
-        const name = singleNetName(join, context);
-        if (name !== null) {
-          text(
-            parent,
-            x + box.width / 2 + 8,
-            y + offset + 4,
-            name,
-            "sch-text sch-text-node",
-          );
-        }
-      }
-      previous = child;
-      offset += childBox.height;
-    }
-    return;
-  }
-
-  const box = measureNode(node, cell);
-  const busTop = y + BUS_GAP;
-  const busBottom = y + box.height - BUS_GAP;
-  const centerX = x + box.width / 2;
-  const centers: number[] = [];
-  let cursor = x;
-  let tallest = 0;
-
-  node.parallel.forEach((child, index) => {
-    const childBox = measureNode(child, cell);
-    drawNetwork(parent, child, cursor, busTop, cell, context);
-    centers.push(cursor + childBox.width / 2);
-    tallest = Math.max(tallest, childBox.height);
-    cursor += childBox.width;
-    if (index < node.parallel.length - 1) cursor += PARALLEL_GAP;
-  });
-
-  const firstCenter = centers[0] ?? centerX;
-  const lastCenter = centers[centers.length - 1] ?? centerX;
-  const busStart = Math.min(firstCenter, centerX);
-  const busEnd = Math.max(lastCenter, centerX);
-  line(parent, busStart, busTop, busEnd, busTop, "sch-wire");
-  line(parent, busStart, busBottom, busEnd, busBottom, "sch-wire");
-  line(parent, centerX, y, centerX, busTop, "sch-wire");
-  line(parent, centerX, busBottom, centerX, y + box.height, "sch-wire");
-
-  // Branches that are shorter than the tallest branch need a drop wire to the
-  // bottom bus.
-  let branchCursor = x;
-  for (const child of node.parallel) {
-    const childBox = measureNode(child, cell);
-    const childCenter = branchCursor + childBox.width / 2;
-    const childBottom = busTop + childBox.height;
-    if (childBottom < busBottom && childBottom < busTop + tallest) {
-      line(parent, childCenter, childBottom, childCenter, busBottom, "sch-wire");
-    }
-    branchCursor += childBox.width + PARALLEL_GAP;
-  }
-}
-
-function labelWidthFor(ids: readonly number[], context: SchematicContext): number {
-  let longest = 0;
-  for (const id of ids) {
-    longest = Math.max(longest, context.netName(id).length);
-  }
-  return Math.min(140, longest * LABEL_FONT_WIDTH);
-}
-
 function cmosAriaLabel(primitive: CmosPrimitive, context: SchematicContext): string {
   const inputs = formatNetList(primitive.inputs, context);
   const output = context.netName(primitive.output);
   return `${primitive.id}: ${t("schematic.gateInputs")} ${inputs}; ${t("schematic.output")} ${output}`;
 }
 
-function renderCmosSvg(
-  primitive: CmosPrimitive,
-  context: SchematicContext,
-): SVGSVGElement {
-  const inverter =
-    countTransistors(primitive.pun) === 1 && countTransistors(primitive.pdn) === 1;
-  const cell = inverter ? COMPACT_CELL : FULL_CELL;
-  const punBox = measureNode(primitive.pun, cell);
-  const pdnBox = measureNode(primitive.pdn, cell);
-  const contentWidth = Math.max(punBox.width, pdnBox.width);
-  const netIds = [primitive.output, ...primitive.inputs];
-  const padding = labelWidthFor(netIds, context) + 26;
-  const width = contentWidth + padding * 2;
-
-  const railY = 18;
-  const punTop = railY + 12;
-  const punBottom = punTop + punBox.height;
-  const outputY = punBottom + 18;
-  const pdnTop = outputY + 12;
-  const pdnBottom = pdnTop + pdnBox.height;
-  const gndRailY = pdnBottom + 20;
-  const height = gndRailY + 22;
-  const centerX = width / 2;
-
+function createCanvas(width: number, height: number, ariaLabel: string): SVGSVGElement {
   const svg = svgEl("svg", {
     class: "sch-svg",
     attrs: {
       viewBox: `0 0 ${width} ${height}`,
       preserveAspectRatio: "xMidYMid meet",
       role: "img",
-      "aria-label": cmosAriaLabel(primitive, context),
+      "aria-label": ariaLabel,
     },
   });
-  svg.appendChild(svgEl("title", { text: cmosAriaLabel(primitive, context) }));
+  svg.appendChild(svgEl("title", { text: ariaLabel }));
+  return svg;
+}
+
+function weakBadge(parent: Node, cx: number, cy: number): void {
+  const badge = svgEl("g", {
+    class: "sch-weak-flag",
+    attrs: { "aria-hidden": "true" },
+  });
+  circle(badge, cx, cy, 5.5, "sch-weak-dot");
+  text(badge, cx, cy + 3.5, "W", "sch-weak-letter", "middle");
+  parent.appendChild(badge);
+}
+
+/**
+ * Standard two-transistor CMOS inverter: one shared input wire drives both gate
+ * bars, the PMOS connects the upper rail to the output and the NMOS connects the
+ * output to the lower rail. Drawing it explicitly keeps the gate connection
+ * visually joined instead of showing two unrelated input terminals.
+ */
+function renderInverterSvg(
+  primitive: CmosPrimitive,
+  context: SchematicContext,
+): SVGSVGElement {
+  const punId = singleLeafId(primitive.pun);
+  const pdnId = singleLeafId(primitive.pdn);
+  const pmos = punId === null ? undefined : context.transistorById.get(punId);
+  const nmos = pdnId === null ? undefined : context.transistorById.get(pdnId);
+  const inputName = context.netName(primitive.inputs[0] ?? 0);
+  const outputName = context.netName(primitive.output);
+  const vddName = context.netName(context.vdd);
+  const gndName = context.netName(context.gnd);
+  const ariaLabel = cmosAriaLabel(primitive, context);
+
+  const width = Math.max(
+    300,
+    170 + netLabelWidth(inputName) + netLabelWidth(outputName),
+  );
+  const height = 250;
+  const railInset = 18;
+  const railY = 26;
+  const gndRailY = height - 26;
+  const centerX = width * 0.6;
+  const pmosTop = railY + 16;
+  const pmosBottom = pmosTop + 56;
+  const nmosBottom = gndRailY - 16;
+  const nmosTop = nmosBottom - 56;
+  const outputY = (pmosBottom + nmosTop) / 2;
+  const gateBarX = centerX - 13;
+  const gateRailX = gateBarX - 48;
+  const pmosMid = (pmosTop + pmosBottom) / 2;
+  const nmosMid = (nmosTop + nmosBottom) / 2;
+  const gateDriveY = outputY;
+
+  const svg = createCanvas(width, height, ariaLabel);
   const group = svgEl("g");
   svg.appendChild(group);
 
   // Supply rails.
-  line(group, 12, railY, width - 12, railY, "sch-rail sch-rail-vdd");
-  line(group, 12, gndRailY, width - 12, gndRailY, "sch-rail sch-rail-gnd");
-  text(group, 14, railY - 7, context.netName(context.vdd), "sch-text sch-text-rail");
+  line(group, railInset, railY, width - railInset, railY, "sch-rail sch-rail-vdd");
+  line(group, railInset, gndRailY, width - railInset, gndRailY, "sch-rail sch-rail-gnd");
+  text(group, railInset + 2, railY - 8, vddName, "sch-text sch-text-rail");
+  text(group, railInset + 2, gndRailY + 16, gndName, "sch-text sch-text-rail");
 
-  // Pull-up network between VDD and the output node.
+  // PMOS: source at the upper rail, drain towards the output node.
+  junction(group, centerX, railY);
+  line(group, centerX, railY, centerX, pmosTop, "sch-wire");
+  parentChannel(group, centerX, pmosTop, pmosBottom, "pmos", pmos?.weak === true);
+  line(group, centerX, pmosBottom, centerX, outputY, "sch-wire");
+
+  // Output node.
+  junction(group, centerX, outputY);
+  text(group, centerX + 13, outputY + 4, outputName, "sch-text sch-text-node");
+  if (pmos) {
+    text(group, centerX + 13, pmosMid + 4, pmos.name, "sch-text sch-text-name");
+    if (pmos.weak === true) weakBadge(group, centerX + 11, pmosTop + 2);
+  }
+
+  // NMOS: drain at the output node, source at the lower rail.
+  line(group, centerX, outputY, centerX, nmosTop, "sch-wire");
+  parentChannel(group, centerX, nmosTop, nmosBottom, "nmos", nmos?.weak === true);
+  line(group, centerX, nmosBottom, centerX, gndRailY, "sch-wire");
+  junction(group, centerX, gndRailY);
+  if (nmos) {
+    text(group, centerX + 13, nmosMid + 4, nmos.name, "sch-text sch-text-name");
+    if (nmos.weak === true) weakBadge(group, centerX + 11, nmosTop + 2);
+  }
+
+  // Gate bars of both devices, joined by one input wire.
+  line(group, gateBarX, pmosTop + 2, gateBarX, pmosBottom - 2, "sch-gate-bar");
+  line(group, gateBarX, nmosTop + 2, gateBarX, nmosBottom - 2, "sch-gate-bar");
+  line(group, gateRailX, pmosMid, gateRailX, nmosMid, "sch-wire");
+  circle(group, gateBarX - 4.5, pmosMid, 4.5, "sch-bubble sch-bubble-pmos");
+  line(group, gateRailX, pmosMid, gateBarX - 9, pmosMid, "sch-wire");
+  line(group, gateRailX, nmosMid, gateBarX, nmosMid, "sch-wire");
+  line(group, railInset, gateDriveY, gateRailX, gateDriveY, "sch-wire");
+  junction(group, gateRailX, gateDriveY);
+  text(group, railInset + 4, gateDriveY - 8, inputName, "sch-text sch-text-gate");
+
+  return svg;
+}
+
+function parentChannel(
+  parent: Node,
+  cx: number,
+  top: number,
+  bottom: number,
+  type: "pmos" | "nmos",
+  weak: boolean,
+): void {
+  const deviceClass = type === "pmos" ? "sch-channel-pmos" : "sch-channel-nmos";
+  parent.appendChild(
+    svgEl("line", {
+      class: weak
+        ? `sch-channel ${deviceClass} sch-channel-weak`
+        : `sch-channel ${deviceClass}`,
+      attrs: { x1: cx, y1: top, x2: cx, y2: bottom },
+    }),
+  );
+}
+
+function renderCmosSvg(
+  primitive: CmosPrimitive,
+  context: SchematicContext,
+): SVGSVGElement {
+  const isInverter =
+    singleLeafId(primitive.pun) !== null && singleLeafId(primitive.pdn) !== null;
+  if (isInverter) return renderInverterSvg(primitive, context);
+
+  const cell = cellForPrimitive(primitive, context);
+  const punBox = measureNode(primitive.pun, cell);
+  const pdnBox = measureNode(primitive.pdn, cell);
+  const contentWidth = Math.max(punBox.width, pdnBox.width);
+  const outputLabel = netLabelWidth(context.netName(primitive.output));
+  const padding = Math.max(64, outputLabel + 46);
+  const width = Math.max(contentWidth + padding * 2, 2 * (outputLabel + 34), 260);
+  const centerX = width / 2;
+  const ariaLabel = cmosAriaLabel(primitive, context);
+
+  const railY = 22;
+  const punTop = railY + 14;
+  const punBottom = punTop + punBox.height;
+  const outputY = punBottom + 22;
+  const pdnTop = outputY + 14;
+  const pdnBottom = pdnTop + pdnBox.height;
+  const gndRailY = pdnBottom + 26;
+  const height = gndRailY + 26;
+
+  const svg = createCanvas(width, height, ariaLabel);
+  const group = svgEl("g");
+  svg.appendChild(group);
+
+  // Supply rails.
+  line(group, 14, railY, width - 14, railY, "sch-rail sch-rail-vdd");
+  line(group, 14, gndRailY, width - 14, gndRailY, "sch-rail sch-rail-gnd");
+  text(group, 16, railY - 8, context.netName(context.vdd), "sch-text sch-text-rail");
+  text(group, 16, gndRailY + 17, context.netName(context.gnd), "sch-text sch-text-rail");
+
+  // Pull-up network from the upper rail down to the output node.
+  junction(group, centerX, railY);
   line(group, centerX, railY, centerX, punTop, "sch-wire");
   drawNetwork(group, primitive.pun, (width - punBox.width) / 2, punTop, cell, context);
   line(group, centerX, punBottom, centerX, outputY, "sch-wire");
 
   // Output node.
-  circle(group, centerX, outputY, 3, "sch-node-dot");
-  text(
-    group,
-    centerX + 11,
-    outputY + 4,
-    context.netName(primitive.output),
-    "sch-text sch-text-node",
-  );
+  junction(group, centerX, outputY);
+  text(group, centerX + 12, outputY + 4, context.netName(primitive.output), "sch-text sch-text-node");
 
-  // Pull-down network between the output node and GND.
+  // Pull-down network from the output node to the lower rail.
   line(group, centerX, outputY, centerX, pdnTop, "sch-wire");
   drawNetwork(group, primitive.pdn, (width - pdnBox.width) / 2, pdnTop, cell, context);
   line(group, centerX, pdnBottom, centerX, gndRailY, "sch-wire");
-  text(
-    group,
-    14,
-    gndRailY + 16,
-    context.netName(context.gnd),
-    "sch-text sch-text-rail",
-  );
+  junction(group, centerX, gndRailY);
 
   return svg;
 }
@@ -463,8 +652,8 @@ function drawPassTransistor(
   );
 
   // Junction dots where the pass transistor meets the shared nodes.
-  circle(parent, leftX, y, 2.6, "sch-node-dot");
-  circle(parent, rightX, y, 2.6, "sch-node-dot");
+  junction(parent, leftX, y);
+  junction(parent, rightX, y);
 }
 
 function complementLabel(
@@ -644,6 +833,7 @@ function renderStorageSvg(
 
   // Data input.
   line(group, 42, blockY + 26, blockX, blockY + 26, "sch-wire");
+  junction(group, blockX, blockY + 26);
   text(group, blockX - 8, blockY + 30, "D", "sch-text sch-text-pin", "end");
   text(
     group,
@@ -657,6 +847,7 @@ function renderStorageSvg(
   // State output.
   const qY = blockY + 66;
   line(group, blockX + blockWidth, qY, width - 46, qY, "sch-wire");
+  junction(group, blockX + blockWidth, qY);
   text(group, blockX + blockWidth + 8, qY + 4, "Q", "sch-text sch-text-pin");
   text(
     group,
@@ -670,6 +861,7 @@ function renderStorageSvg(
   const clockX = width / 2;
   const clockStart = blockY + blockHeight;
   line(group, clockX, clockStart, clockX, clockStart + 34, "sch-wire");
+  junction(group, clockX, clockStart);
   text(
     group,
     clockX,
