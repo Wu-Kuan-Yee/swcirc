@@ -28,7 +28,7 @@ The engine is written once in dependency-free Rust and compiled everywhere.
 
 | Crate | Responsibility |
 | --- | --- |
-| `crates/swcirc-core` | everything: lexer, parser, name resolution, truth tables, synthesis, netlist assembly, verification, report rendering |
+| `crates/swcirc-core` | everything: lexer, parser, name resolution, truth tables, exact and structural synthesis, netlist assembly, verification, report rendering |
 | `crates/swcirc-cli` | argument parsing, file/stdin handling, exit codes, text/JSON/SPICE output |
 | `crates/swcirc-wasm` | a small C ABI over the core; no imports, so any WebAssembly host can use it |
 
@@ -45,6 +45,8 @@ source text
    | design.rs          resolved design + truth tables (truth.rs)
    v
 target functions  --->  synth.rs        gate network (spnet.rs, collections.rs)
+                             |  (5+ variables or exact budget exhausted)
+                             +-->  structural.rs   shared BDD -> multiplexer network
                             |
                             v
                     netlist.rs          transistors + primitives (netlist.rs)

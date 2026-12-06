@@ -127,13 +127,14 @@ bounded by the configuration:
 - exact transistor minimisation is supported for designs that depend on at most
   **4 input/state variables** — every example in this document is within that
   limit;
-- designs that need more variables are rejected with a `limit` error; the
-  current engine has no structural fallback for them (returning a clearly
-  reported error is preferred over returning a non-minimal circuit);
-- within the limit, the exact search is bounded by the selected effort; if the
+- designs with 5-20 variables are supported by a structural fallback (shared
+  BDD mapped to static CMOS multiplexers); the result is verified but marked
+  *not proven minimal*;
+- within the exact limit, the search is bounded by the selected effort; if the
   minimality proof does not finish, the best verified network is returned and
   marked *not proven minimal*;
-- malformed or unsupported designs produce a diagnostic instead of a netlist.
+- designs beyond the structural mapper's limits, or malformed designs, produce
+  a diagnostic instead of a netlist.
 
 These limits are technical, not conceptual: the netlist format, the verifier
 and the report layer support arbitrarily large circuits; a structural mapper

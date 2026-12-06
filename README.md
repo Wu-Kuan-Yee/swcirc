@@ -26,10 +26,10 @@ connection table, wire the parts up, done.
 - **Exact transistor minimisation** for static complementary CMOS, including
   series-parallel complex gates and shared logic between outputs. The engine
   returns a proof flag; when it proves minimality, no smaller static CMOS
-  network exists in the model. Exact synthesis supports designs with up to
-  four input/state variables (all examples here); larger designs are rejected
-  with a clear `limit` error rather than silently returning a non-minimal
-  circuit.
+  network exists in the model. Exact synthesis covers designs with up to four
+  input/state variables (all examples here); larger designs, up to 20
+  variables, are mapped with a verified structural BDD fallback and clearly
+  reported as non-minimal (`mode: heuristic`, `optimal: false`).
 - **Smaller than the textbook answers**: a 2-input XOR is 10 transistors
   (rather than the usual 12), a half adder is 14 (rather than 16), an inverter
   is 2 and a NAND gate is 4.
@@ -111,8 +111,9 @@ The operators are `not`, `and`, `or`, `nand`, `nor`, `xor`, `xnor`, `mux`,
 2. Search for the cheapest network of static complementary CMOS gates — a
    best-first search for a good upper bound, then an exact uniform-cost search
    with a tight cost ceiling to prove minimality where the budget allows. The
-   exact engine is limited to four input/state variables; larger designs are
-   rejected with a `limit` error.
+   exact engine is limited to four input/state variables; designs with 5-20
+   variables are mapped with a structural BDD/multiplexer fallback that is
+   verified but not minimal.
 3. Wrap sequential outputs in transmission-gate master-slave flip-flops or
    level-sensitive latches, sharing the clock inverter.
 4. Emit the netlist (JSON, human-readable text, SPICE) and verify it with a

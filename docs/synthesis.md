@@ -87,28 +87,42 @@ If the state budget of the selected effort level runs out before either of
 these completes, the valid best-first network is still returned, with
 `optimal: false` and a warning. The user can retry with a larger effort level.
 
-### 3.2 Designs beyond the exact search
+### 3.2 Structural fallback for larger designs
 
 The number of Boolean functions of `n` variables is `2^(2^n)`, and a search
 state is a set of such functions, so the exact engine is limited in practice by
-the number of variables in the design. The current engine performs the exact
-search for designs that depend on at most **four input/state variables**
-(`MAX_EXACT_VARS` in `crates/swcirc-core/src/synth.rs`); all designs in
-`examples/` are well within this limit (the largest, the full adder and the
-counter, use three variables).
+the number of variables in the design. It performs the exact search for designs
+that depend on at most **four input/state variables** (`MAX_EXACT_VARS` in
+`crates/swcirc-core/src/synth.rs`); all designs in `examples/` are well within
+this limit (the largest use three variables).
 
-Designs that need more variables are rejected with a `limit` error naming the
-limit. There is deliberately no silent heuristic fallback in this release: the
-netlist format, the verifier and the reporting layers already support larger
-circuits, but a structural mapper for them would be a separate synthesis
-algorithm. Returning a clearly reported "unsupported" error is preferable to
-returning a non-minimal circuit.
+Designs that depend on more than four variables (up to the 20-variable parsing
+limit) are handled by a **structural fallback**:
 
-Even within four variables the search is exponential, which is why it is
-bounded by the effort preset. If the lower-bound proof does not finish, the
-best network found so far is returned (verified, `optimal: false`); if even the
-best-first phase cannot find any network within its budget, the run stops with
-a limit error that suggests a larger effort.
+1. Every target function (port output or next-state function) is compiled into
+   one **shared ROBDD**. For moderately sized designs both the natural and the
+   reversed variable order are tried and the smaller diagram is kept.
+2. Every BDD node implements the 2:1 multiplexer `f = s ? hi : lo` as a
+   complementary CMOS gate. Writing `¬f = (s + ¬lo)·(¬s + ¬hi)` gives a
+   four-device pull-down network (8 transistors); a two-transistor inverter
+   provides the opposite polarity. Nodes with a constant child collapse to a
+   two-device AND/OR-style gate (4 transistors plus the inverter), and a node
+   that is just a variable uses the input signal or its shared complement
+   directly.
+3. Primary-input complements are generated once and shared between nodes.
+
+The result is a transistor-level netlist like any other and is verified by the
+same switch-level simulator, but it is a structural mapping rather than a
+minimised circuit. It is reported with `mode: "heuristic"` and
+`optimal: false`, and the warning explains why the fallback was used. Typical
+costs are a few times the hand-optimised circuits: the 5-input AND becomes 34
+transistors, the 20-input AND 154, the 4-bit ripple adder 758. The mapper has
+hard limits (12 000 BDD nodes, 120 000 transistors, and a work budget) so that
+a pathological design gets a clear `limit` error instead of exhausting memory.
+
+The fallback is also used when the exact search within four variables cannot
+find any network within its state budget; that case is reported the same way
+(verified, `mode: "heuristic"`, `optimal: false`).
 
 ### 3.3 What "minimum" means
 
@@ -165,18 +179,18 @@ The number of checks performed is reported in `stats.verification.checks`.
 - Up to 20 input/state variables can be parsed and evaluated (truth tables of
   up to 1 Mbit per function).
 - Exact minimisation is supported for designs that depend on at most 4
-  input/state variables. Designs that need more are rejected with a `limit`
-  error; there is no structural fallback in this release.
-- Within the limit the search is exponential in the worst case and is bounded
-  by the effort-dependent state budget.
+  input/state variables and is bounded by the effort-dependent state budget.
+- Designs with 5-20 input/state variables are supported by the structural
+  fallback (verified, never minimal), subject to its BDD/work/transistor
+  limits.
 - The reported transistor counts therefore have the following meaning:
 
 | Case | `search.mode` | `search.optimal` | Meaning |
 | --- | --- | --- | --- |
 | search proved minimality | `exact` | `true` | smallest in the model |
 | search found a solution, proof incomplete | `exact` | `false` | valid, verified, best known |
-| design needs more than 4 variables | — | — | no netlist; `limit` error names the limit |
-| state budget exhausted before any network was found | — | — | no netlist; `limit` error suggests a larger effort |
+| structural fallback (5+ variables or exact budget exhausted) | `heuristic` | `false` | valid, verified, not minimised |
+| more than 20 variables, or structural mapper limits exceeded | — | — | no netlist; `limit` error names the limit |
 
 ## 7. Known exact results produced by the tool
 
@@ -200,3 +214,13 @@ The full adder is the classic 28-transistor complementary CMOS adder; the
 is found by the exact search (it reuses a 3-device complex gate). Proving that
 28 is optimal requires a much larger exhaustive search, which is why the tool
 marks it as not proven at the default effort.
+
+The structural fallback produces verified but non-minimal netlists for larger
+designs, for example:
+
+| Design | Transistors | Mode |
+| --- | --- | --- |
+| 5-input AND | 34 | heuristic |
+| 4-bit ripple adder (8 inputs, 5 outputs) | 758 | heuristic |
+| 4-bit binary counter (5 variables) | 160 | heuristic |
+| 20-input AND | 154 | heuristic |

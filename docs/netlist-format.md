@@ -59,7 +59,7 @@ document.
   "gates": 4,                   // complementary CMOS gates (inverters included)
   "inverters": 1,
   "search": {
-    "mode": "exact",
+    "mode": "exact" | "heuristic",
     "optimal": true,            // true only when minimality was proven
     "expanded": 128,            // search states expanded
     "candidates": 2048,         // gate candidates evaluated
@@ -76,8 +76,9 @@ document.
 `stats.transistors` equals `pmos + nmos`. Storage elements are included in the
 counts; `gates` counts complementary CMOS gates only (transmission gates and
 the storage-element primitives are counted through their own transistors).
-`search.mode` is currently always `exact`; a future structural mapper would add
-a `heuristic` value.
+`search.mode` is `exact` when the exact search produced the network and
+`heuristic` when the structural BDD/multiplexer fallback did; in the latter
+case `search.optimal` is always `false`.
 
 ## `nets`
 
