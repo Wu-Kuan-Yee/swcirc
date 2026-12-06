@@ -1,0 +1,10 @@
+# CocoaPods integration for the Tauri iOS application.
+#
+# The project contains only the iOS application target: macOS bundles are built
+# by the Tauri desktop bundler, not by this Xcode project. Add pods below if a
+# future plugin needs them.
+
+target 'swcirc_iOS' do
+platform :ios, '15.0'
+  # Pods for swcirc_iOS
+end

@@ -1,0 +1,7 @@
+# Obfuscation rules for release builds of the swcirc HarmonyOS application.
+# Obfuscation is disabled in entry/build-profile.json5; add rules here if the
+# release build is switched to obfuscated names.
+-enable-property-obfuscation
+-enable-toplevel-obfuscation
+-enable-filename-obfuscation
+-enable-export-obfuscation

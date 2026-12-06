@@ -1,0 +1,11 @@
+{
+  "modelVersion": "6.0.0",
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "swcirc entry module (ArkWeb shell around the web application)",
+  "main": "",
+  "author": "swcirc contributors",
+  "license": "MIT",
+  "dependencies": {
+  }
+}

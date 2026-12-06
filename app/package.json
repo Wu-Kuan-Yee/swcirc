@@ -1,0 +1,10 @@
+{
+  "name": "swcirc-app",
+  "private": true,
+  "version": "0.1.0",
+  "description": "swcirc desktop and mobile application shells",
+  "license": "MIT",
+  "scripts": {
+    "tauri": "npx --yes @tauri-apps/cli@2"
+  }
+}

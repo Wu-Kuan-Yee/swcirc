@@ -1,0 +1,322 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Rust: formatting, lints and tests on all three desktop operating systems.
+  # ---------------------------------------------------------------------------
+  rust:
+    name: Rust (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Format check
+        if: matrix.os == 'ubuntu-latest'
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test --workspace
+
+  # ---------------------------------------------------------------------------
+  # WebAssembly engine (wasm32-unknown-unknown), published to the web job and
+  # to the packaged application builds.
+  # ---------------------------------------------------------------------------
+  wasm:
+    name: WebAssembly engine
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: wasm32
+      - name: Build the engine
+        run: ./scripts/build-wasm.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: swcirc-wasm
+          path: web/public/swcirc.wasm
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # Browser application: typecheck and production build.
+  # ---------------------------------------------------------------------------
+  web:
+    name: Web application
+    needs: [wasm]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - name: Download the WebAssembly engine
+        uses: actions/download-artifact@v4
+        with:
+          name: swcirc-wasm
+          path: web/public
+      - name: Install dependencies
+        run: pnpm --dir web install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm --dir web run typecheck
+      - name: Build
+        run: pnpm --dir web build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: swcirc-web
+          path: web/dist
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # Cross-compilation smoke checks: `cargo check` needs the target standard
+  # library but no linker, so these cover platforms without a runner.
+  # `experimental: true` entries are allowed to fail (toolchain or archive
+  # availability varies between Rust versions).
+  # ---------------------------------------------------------------------------
+  cross:
+    name: Cross-check ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: ${{ matrix.experimental == true }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-unknown-linux-gnu
+          - target: riscv64gc-unknown-linux-gnu
+          - target: loongarch64-unknown-linux-gnu
+          - target: x86_64-unknown-freebsd
+          - target: x86_64-unknown-netbsd
+          - target: x86_64-unknown-illumos
+          - target: x86_64-pc-solaris
+            experimental: true # Solaris std is only shipped on some hosts.
+          - target: aarch64-linux-android
+          - target: wasm32-wasip1
+          # Optional musl build through cargo-zigbuild (extra toolchain download).
+          - target: aarch64-unknown-linux-musl
+            experimental: true
+            zigbuild: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: cross-${{ matrix.target }}
+      - name: Install zig and cargo-zigbuild
+        if: matrix.zigbuild == true
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends zig
+          cargo install cargo-zigbuild --locked
+      - name: Check ${{ matrix.target }}
+        run: |
+          if [ "${{ matrix.zigbuild }}" = "true" ]; then
+            cargo zigbuild --release -p swcirc-cli --target ${{ matrix.target }}
+          else
+            cargo check -p swcirc-core -p swcirc-cli --target ${{ matrix.target }}
+          fi
+
+  # ---------------------------------------------------------------------------
+  # Tauri desktop bundles for the three desktop operating systems. The wasm and
+  # web artifacts are downloaded so this job only needs the native toolchain.
+  # ---------------------------------------------------------------------------
+  desktop:
+    name: Desktop bundles (${{ matrix.platform }})
+    needs: [wasm, web]
+    runs-on: ${{ matrix.platform }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: ubuntu-latest
+            bundles: deb,rpm,appimage
+          - platform: windows-latest
+            bundles: msi,nsis
+          - platform: macos-latest
+            bundles: app,dmg
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential curl wget file libssl-dev libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev librsvg2-dev libxdo-dev patchelf rpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri -> target
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download the web application
+        uses: actions/download-artifact@v4
+        with:
+          name: swcirc-web
+          path: web/dist
+      - name: Build the desktop bundles
+        working-directory: app
+        run: npx --yes @tauri-apps/cli@2 build --bundles "${{ matrix.bundles }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: swcirc-desktop-${{ runner.os }}
+          path: app/src-tauri/target/release/bundle
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # Android APK. Debug builds are signed with the standard Android debug
+  # keystore, so this job needs no secrets; release APKs additionally require a
+  # signing keystore (see docs/platforms.md).
+  # ---------------------------------------------------------------------------
+  android:
+    name: Android APK
+    needs: [wasm, web]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Install Android NDK
+        run: sdkmanager "ndk;27.0.12077973"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri -> target
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download the web application
+        uses: actions/download-artifact@v4
+        with:
+          name: swcirc-web
+          path: web/dist
+      - name: Build the APK (debug signed)
+        working-directory: app
+        run: |
+          NDK_HOME="$ANDROID_HOME/ndk/27.0.12077973" \
+            npx --yes @tauri-apps/cli@2 android build --apk --debug --ci
+      - uses: actions/upload-artifact@v4
+        with:
+          name: swcirc-android-apk
+          path: app/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # iOS. The simulator build needs no signing material; device builds and IPAs
+  # require an Apple Developer team and provisioning profile, which cannot be
+  # provided here without secrets.
+  # ---------------------------------------------------------------------------
+  ios:
+    name: iOS simulator build
+    needs: [wasm, web]
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri -> target
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download the web application
+        uses: actions/download-artifact@v4
+        with:
+          name: swcirc-web
+          path: web/dist
+      - name: Build for the iOS simulator (unsigned)
+        working-directory: app
+        run: npx --yes @tauri-apps/cli@2 ios build --debug --target aarch64-sim
+      - uses: actions/upload-artifact@v4
+        with:
+          name: swcirc-ios-simulator
+          path: app/src-tauri/gen/apple/build
+          if-no-files-found: warn
+
+  # ---------------------------------------------------------------------------
+  # HarmonyOS NEXT. Building a HAP requires DevEco Studio, the HarmonyOS SDK
+  # and a signing profile tied to a Huawei developer account, so this job is
+  # not scheduled on GitHub-hosted runners (it would only produce an unsigned
+  # HAP or fail at the signing step). Run scripts/build-harmony.sh locally or
+  # enable this job on a self-hosted runner labelled "harmonyos" after
+  # configuring the signing profile in DevEco Studio.
+  # ---------------------------------------------------------------------------
+  harmony:
+    name: HarmonyOS NEXT HAP (self-hosted, manual)
+    if: ${{ false }}
+    runs-on: [self-hosted, harmonyos]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build both web variants and the HAP
+        run: ./scripts/build-harmony.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: swcirc-harmony-hap
+          path: dist/*.hap
+          if-no-files-found: warn
+
+  # ---------------------------------------------------------------------------
+  # Build script hygiene: every POSIX helper must at least be syntactically
+  # valid `sh`.
+  # ---------------------------------------------------------------------------
+  scripts:
+    name: Build scripts syntax
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check POSIX sh syntax
+        run: |
+          set -eu
+          for script in scripts/*.sh; do
+            sh -n "$script"
+            echo "ok: $script"
+          done

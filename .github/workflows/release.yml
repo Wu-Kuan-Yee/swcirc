@@ -1,0 +1,218 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # CLI archives for the main desktop platforms. musl builds are static; the
+  # macOS builds cover both architectures explicitly.
+  # ---------------------------------------------------------------------------
+  cli:
+    name: CLI (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            zigbuild: true
+          - os: ubuntu-latest
+            target: aarch64-unknown-linux-musl
+            zigbuild: true
+          - os: macos-latest
+            target: aarch64-apple-darwin
+          - os: macos-latest
+            target: x86_64-apple-darwin
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release-${{ matrix.target }}
+      - uses: mlugg/setup-zig@v1
+        if: matrix.zigbuild == true
+        with:
+          version: 0.13.0
+      - uses: taiki-e/install-action@v2
+        if: matrix.zigbuild == true
+        with:
+          tool: cargo-zigbuild
+      - name: Build the CLI
+        shell: bash
+        run: |
+          set -eu
+          if [ "${{ matrix.zigbuild }}" = "true" ]; then
+            cargo zigbuild --release -p swcirc-cli --target ${{ matrix.target }}
+          else
+            cargo build --release -p swcirc-cli --target ${{ matrix.target }}
+          fi
+      - name: Package the CLI
+        shell: bash
+        run: |
+          set -eu
+          version="${GITHUB_REF_NAME#v}"
+          name="swcirc-${version}-${{ matrix.target }}"
+          mkdir -p "dist/${name}"
+          bin="target/${{ matrix.target }}/release/swcirc"
+          if [ -f "$bin.exe" ]; then
+            cp "$bin.exe" "dist/${name}/"
+          else
+            cp "$bin" "dist/${name}/"
+          fi
+          cp README.md LICENSE "dist/${name}/"
+          cp -R examples "dist/${name}/examples"
+          tar -C dist -czf "dist/${name}.tar.gz" "$name"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: swcirc-cli-${{ matrix.target }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # WebAssembly engine and the static web application, packaged for the release
+  # page and reused by the desktop bundle job.
+  # ---------------------------------------------------------------------------
+  web:
+    name: WebAssembly and web application
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release-wasm32
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - name: Build the engine and the web application
+        run: ./scripts/build-web.sh
+      - name: Package the release assets
+        run: |
+          set -eu
+          version="${GITHUB_REF_NAME#v}"
+          mkdir -p release
+          tar -C web -czf "release/swcirc-${version}-web.tar.gz" dist
+          cp web/public/swcirc.wasm "release/swcirc-${version}-engine.wasm"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: swcirc-release-web
+          path: release/*
+          if-no-files-found: error
+      - name: Upload the web build for the desktop job
+        uses: actions/upload-artifact@v4
+        with:
+          name: swcirc-web
+          path: web/dist
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # Desktop installers. tauri-action builds the bundles and attaches them to
+  # the GitHub release for the pushed tag; unsigned builds need no secrets.
+  # ---------------------------------------------------------------------------
+  desktop:
+    name: Desktop bundle (${{ matrix.platform }})
+    needs: [web]
+    runs-on: ${{ matrix.platform }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: ubuntu-latest
+            args: --bundles deb,rpm,appimage
+          - platform: windows-latest
+            args: --bundles msi,nsis
+          - platform: macos-latest
+            args: --bundles app,dmg
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential curl wget file libssl-dev libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev librsvg2-dev libxdo-dev patchelf rpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri -> target
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download the web application
+        uses: actions/download-artifact@v4
+        with:
+          name: swcirc-web
+          path: web/dist
+      - name: Build and publish the desktop bundles
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: app
+          tauriScript: npx --yes @tauri-apps/cli@2
+          args: ${{ matrix.args }}
+          tagName: ${{ github.ref_name }}
+          releaseName: swcirc ${{ github.ref_name }}
+          releaseBody: |
+            swcirc ${{ github.ref_name }}.
+
+            Desktop installers, native CLI archives and the static web
+            application are attached below. Builds are unsigned unless the
+            repository's signing secrets are configured.
+          releaseDraft: false
+          prerelease: false
+
+  # ---------------------------------------------------------------------------
+  # Attach the CLI and web archives to the release that tauri-action created.
+  # ---------------------------------------------------------------------------
+  publish:
+    name: Attach CLI and web archives
+    needs: [cli, web, desktop]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Collect the archives
+        run: |
+          set -eu
+          mkdir -p upload
+          find artifacts -type f \( -name '*.tar.gz' -o -name '*.wasm' \) -exec cp {} upload/ \;
+          ls -l upload
+      - name: Upload the archives to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: swcirc ${{ github.ref_name }}
+          draft: false
+          fail_on_unmatched_files: true
+          files: |
+            upload/*.tar.gz
+            upload/*.wasm

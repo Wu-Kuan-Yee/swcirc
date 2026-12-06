@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "swcirc transistor-level circuit synthesiser"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "swcirc main ability"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "swcirc"
+    }
+  ]
+}

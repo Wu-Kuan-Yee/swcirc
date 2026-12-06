@@ -1,0 +1,30 @@
+[package]
+name = "swcirc"
+version = "0.1.0"
+description = "Desktop and mobile shell for the swcirc transistor-level circuit synthesiser"
+edition = "2021"
+rust-version = "1.77.2"
+license = "MIT"
+
+# The Tauri application is kept out of the root crate workspace on purpose: it
+# has a large, platform-specific dependency tree and is built by the Tauri CLI
+# rather than by `cargo build --workspace`. The empty workspace table makes this
+# directory a workspace of its own without touching the root manifest.
+[workspace]
+
+[lib]
+name = "swcirc_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+debug = false
+strip = true
