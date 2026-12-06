@@ -1,0 +1,17 @@
+[package]
+name = "swcirc-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Synthesis engine for swcirc: Boolean design equations to static CMOS transistor netlists"
+
+[dependencies]
+
+[features]
+default = ["std"]
+std = []
+
+[lints]
+workspace = true

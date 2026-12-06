@@ -1,0 +1,56 @@
+# Normalize line endings for every text file in the repository.
+# Contributors on any platform check out LF; Windows scripts keep CRLF.
+* text=auto eol=lf
+
+# Windows command scripts must keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Shell and build tooling always uses LF.
+*.sh text eol=lf
+*.bash text eol=lf
+gradlew text eol=lf
+hvigorw text eol=lf
+
+# Explicit language hints (useful for hosting services and editor tooling).
+*.rs text
+*.ts text
+*.tsx text
+*.js text
+*.mjs text
+*.json text
+*.json5 text
+*.md text
+*.toml text
+*.yml text
+*.yaml text
+*.css text
+*.html text
+*.svg text
+*.swcirc text
+*.spice text
+*.v text
+*.ets text
+*.txt text
+
+# Binary files: never diff, never convert.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.icns binary
+*.jar binary
+*.keystore binary
+*.jks binary
+*.mobileprovision binary
+*.p12 binary
+*.wasm binary
+*.a binary
+*.so binary
+*.dylib binary
+*.dll binary
+*.exe binary
+*.bin binary

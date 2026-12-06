@@ -1,0 +1,6 @@
+# Two-bit synchronous binary counter with enable.
+# Both state bits share one clock inverter; the next-state logic is synthesised
+# as a single multi-output combinational block.
+port: CLK, EN, Q0, Q1;
+next<up>(Q0) = xor(and(EN, not(Q1)), Q0);
+next<up>(Q1) = xor(and(EN, Q0), Q1);

@@ -1,0 +1,5 @@
+# One-bit half adder.
+# The synthesiser shares the input inverters between the sum and carry outputs.
+port: X1, X2, S, C;
+S = xor(X1, X2);
+C = and(X1, X2);

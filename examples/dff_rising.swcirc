@@ -1,0 +1,4 @@
+# Rising-edge triggered toggle flip-flop.
+# Q+ is the value of Q taken at the rising clock edge.
+port: CLK, T, Q;
+next<up>(Q) = xor(T, Q);

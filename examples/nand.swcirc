@@ -1,0 +1,3 @@
+# Two-input NAND gate: 4 transistors (two PMOS in parallel, two NMOS in series).
+port: X1, X2, Y;
+Y = not(and(X1, X2));

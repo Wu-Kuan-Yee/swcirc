@@ -1,0 +1,4 @@
+# Inverter (NOT gate).
+# A static CMOS inverter is the smallest possible circuit: 2 transistors.
+port: X, Y;
+Y = not(X);

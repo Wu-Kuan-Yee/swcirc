@@ -1,0 +1,12 @@
+{
+  "ok": false,
+  "tool": "swcirc",
+  "version": "0.1.0",
+  "error": {
+    "kind": "parse",
+    "message": "unrecognised function 'annd'",
+    "line": 3,
+    "column": 5,
+    "snippet": "Y = annd(X1, X2);"
+  }
+}

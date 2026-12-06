@@ -1,0 +1,95 @@
+# ---------------------------------------------------------------------------
+# Build artifacts
+# ---------------------------------------------------------------------------
+/target/
+**/target/
+/web/dist/
+/web/public/swcirc.wasm
+*.wasm.map
+
+# Rust
+*.rlib
+*.rmeta
+*.profraw
+*.profdata
+
+# ---------------------------------------------------------------------------
+# JavaScript / TypeScript
+# ---------------------------------------------------------------------------
+node_modules/
+**/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+.yarn/cache/
+.yarn/install-state.gz
+*.tsbuildinfo
+
+# ---------------------------------------------------------------------------
+# Tauri / Android / iOS generated build output
+# ---------------------------------------------------------------------------
+/app/src-tauri/gen/schemas/
+/app/src-tauri/gen/android/.gradle/
+/app/src-tauri/gen/android/build/
+/app/src-tauri/gen/android/app/build/
+/app/src-tauri/gen/android/local.properties
+/app/src-tauri/gen/android/.idea/
+/app/src-tauri/gen/android/*.iml
+/app/src-tauri/gen/apple/build/
+/app/src-tauri/gen/apple/xcuserdata/
+/app/src-tauri/gen/apple/**/xcuserdata/
+*.xcuserstate
+DerivedData/
+*.hmap
+
+# ---------------------------------------------------------------------------
+# HarmonyOS / DevEco Studio
+# ---------------------------------------------------------------------------
+**/oh_modules/
+**/.hvigor/
+**/.cxx/
+/app/harmony/build/
+/app/harmony/entry/build/
+/app/harmony/entry/.preview/
+local.properties
+*.p12
+*.cer
+*.p7b
+
+# ---------------------------------------------------------------------------
+# Operating system and editor metadata
+# ---------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+.idea/
+*.iml
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+.swp
+*.sw?
+*~
+\#*\#
+.\#*
+
+# ---------------------------------------------------------------------------
+# Local configuration, secrets and logs
+# ---------------------------------------------------------------------------
+*.local
+*.local.*
+.env
+.env.*
+!.env.example
+*.log
+coverage/
+.nyc_output/

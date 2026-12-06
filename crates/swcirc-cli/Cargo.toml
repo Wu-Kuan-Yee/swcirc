@@ -1,0 +1,18 @@
+[package]
+name = "swcirc-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Command line interface for the swcirc transistor-level circuit synthesiser"
+
+[[bin]]
+name = "swcirc"
+path = "src/main.rs"
+
+[dependencies]
+swcirc-core = { path = "../swcirc-core" }
+
+[lints]
+workspace = true

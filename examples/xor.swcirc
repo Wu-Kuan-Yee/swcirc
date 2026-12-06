@@ -1,0 +1,3 @@
+# Two-input XOR gate.
+port: X1, X2, Y;
+Y = xor(X1, X2);

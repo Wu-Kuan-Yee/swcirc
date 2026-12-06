@@ -1,0 +1,4 @@
+# One-bit full adder.
+port: X1, X2, CL, S, C;
+S = xor(xor(X1, X2), CL);
+C = xor(and(X1, X2), and(xor(X1, X2), CL));

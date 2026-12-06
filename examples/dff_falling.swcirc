@@ -1,0 +1,3 @@
+# Falling-edge triggered toggle flip-flop.
+port: CLK, T, Q;
+next<down>(Q) = xor(T, Q);

@@ -1,0 +1,184 @@
+# swcirc design input language
+
+`swcirc` reads a small declarative language that describes the *behaviour* of a
+circuit. It deliberately contains no structural or gate-level constructs: the
+synthesiser decides how to build the circuit.
+
+```
+# Comments run from '#' (or '//') to the end of the line.
+port: X1, X2, CL, S, C;
+
+S = xor(xor(X1, X2), CL);
+C = xor(and(X1, X2), and(xor(X1, X2), CL));
+```
+
+## 1. Ports
+
+```
+port: NAME, NAME, ... ;
+```
+
+`port` declares every external pin of the circuit. All pins are listed in one
+`port` statement; the roles are inferred from how the names are used:
+
+| Usage in the source | Role |
+| --- | --- |
+| assigned with `=` | combinational output |
+| target of `next<...>(...)` | sequential state output (a register) |
+| only read, never assigned | input |
+| named by the `clock:` statement | clock input |
+
+A port may not be both an input and an output. Every name that is read or
+assigned must be declared in the `port` statement. At least one output is
+required.
+
+## 2. The clock
+
+Sequential designs have a single clock. Its name is `CLK` unless declared
+otherwise:
+
+```
+clock: CLK;        # optional; CLK is the default
+```
+
+`CLK` is added to the input list automatically for sequential designs and may
+not be used as a data port. The implicit clock is not needed (and must not be
+declared) for purely combinational designs.
+
+## 3. Combinational equations
+
+```
+Y = expression ;
+```
+
+If `Y` is a declared port it becomes a combinational output. If `Y` is not a
+declared port it is a *local name* for the expression — a macro that is
+expanded wherever it is used. Each port output must be assigned exactly once.
+
+## 4. Sequential equations
+
+```
+next<EDGE>(Y) = expression ;
+```
+
+`Y` must be a declared port and becomes a state output. The expression may read
+the current state `Y` (and any other state or input) to describe the next state
+`Y⁺`. The expressions are evaluated with the *current* state values.
+
+| Edge | Meaning | Hardware |
+| --- | --- | --- |
+| `next<up>(Y)` | `Y⁺` is latched on the **rising** clock edge | master-slave edge-triggered flip-flop |
+| `next<down>(Y)` | `Y⁺` is latched on the **falling** clock edge | master-slave edge-triggered flip-flop |
+| `next<up_flat>(Y)` | `Y` follows the expression while the clock is **high** and holds while it is low | high-level-sensitive latch |
+| `next<down_flat>(Y)` | `Y` follows the expression while the clock is **low** and holds while it is high | low-level-sensitive latch |
+
+`next<up>`/`next<down>` describe edge-triggered registers; `_flat` variants
+describe transparent latches. All state outputs of a design share the same
+clock. The current value of every state output is observable on its port and
+may be read by any equation (feedback is allowed).
+
+A port is either combinational (`Y = ...;`) or sequential (`next<...>(Y) = ...;`),
+never both. Purely sequential designs usually still have combinational outputs
+(for example the sum output of an adder), and they are allowed alongside state
+outputs.
+
+## 5. Expressions
+
+Expressions are side-effect free Boolean functions of the input and state
+names. The result of every operator is 1 bit.
+
+| Form | Meaning |
+| --- | --- |
+| `0`, `1` | constants |
+| `NAME` | input, state or local name |
+| `not(a)` | NOT |
+| `and(a, b, ...)` | AND of all arguments |
+| `or(a, b, ...)` | OR of all arguments |
+| `nand(a, b, ...)` | NOT(AND(...)) |
+| `nor(a, b, ...)` | NOT(OR(...)) |
+| `xor(a, b, ...)` | parity of all arguments |
+| `xnor(a, b, ...)` | NOT(parity) |
+| `mux(sel, a, b)` | `sel ? a : b` |
+| `buf(a)` | identity (same as `a`) |
+| `( expression )` | grouping |
+
+Infix operators are supported as well, with the usual precedence
+(`!` > `&` > `^` > `|`):
+
+| Operator | Meaning |
+| --- | --- |
+| `!a` | NOT |
+| `a & b` | AND |
+| `a ^ b` | XOR |
+| `a \| b` | OR |
+
+`and`, `or`, `xor`, `nand`, `nor` are associative and accept two or more
+arguments; `not`, `xnor` and `buf` accept one argument except `xnor`, which
+also accepts two or more (parity inverted). Arguments may themselves be
+arbitrary expressions.
+
+## 6. Limits
+
+The engine evaluates functions over all `n` input+state bits, so `n` is
+bounded by the configuration:
+
+- exact multi-level transistor minimisation: small `n` (typically up to 4-6
+  input/state bits), because the search grows with the number of distinct
+  Boolean functions;
+- larger designs (up to 16-20 input/state bits, depending on function
+  complexity) are mapped structurally with a BDD-based heuristic and reported
+  as *not proven minimal*;
+- malformed or unsupported designs produce a diagnostic instead of a netlist.
+
+These limits are technical, not conceptual: the netlist format and the model
+support arbitrarily large circuits, and the limits can be raised by rebuilding
+the engine with larger budgets.
+
+## 7. Examples
+
+Inverter:
+
+```
+port: X, Y;
+Y = not(X);
+```
+
+Two-input NAND:
+
+```
+port: X1, X2, Y;
+Y = not(and(X1, X2));
+```
+
+Half adder:
+
+```
+port: X1, X2, S, C;
+S = xor(X1, X2);
+C = and(X1, X2);
+```
+
+Full adder:
+
+```
+port: X1, X2, CL, S, C;
+S = xor(xor(X1, X2), CL);
+C = xor(and(X1, X2), and(xor(X1, X2), CL));
+```
+
+Rising-edge toggle flip-flop:
+
+```
+port: T, CLK, Q;
+next<up>(Q) = xor(T, Q);
+```
+
+Active-low transparent latch:
+
+```
+port: D, EN, Q;
+next<down_flat>(Q) = D;
+```
+
+(The `EN` port in the last example is a data input; the latch is transparent
+while the clock is low. Use the `clock:` statement to rename the clock.)

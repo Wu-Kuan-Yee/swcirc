@@ -1,0 +1,18 @@
+[package]
+name = "swcirc-wasm"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "WebAssembly build of the swcirc synthesis engine"
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+swcirc-core = { path = "../swcirc-core" }
+
+[lints]
+workspace = true
