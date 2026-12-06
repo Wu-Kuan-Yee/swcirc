@@ -1,14 +1,14 @@
 # swcirc netlist format
 
-Every synthesis run returns one self-contained *netlist*. It contains no
-Boolean expressions: only nets, transistors, supplies and (for sequential
-designs) the storage elements built from those transistors. From this document
-alone you can wire the circuit on a breadboard of discrete MOSFETs, draw it in
-a schematic editor, or import it into a simulator.
+Every successful synthesis run returns one self-contained *netlist*. It
+contains no Boolean expressions: only nets, transistors, supplies and, for
+sequential designs, the storage elements built from those transistors. From
+this document alone the circuit can be wired on a breadboard, drawn in a
+schematic editor, or imported into a simulator.
 
-All identifiers below are net indices that refer to the `nets` array. The
-`text` field carries the same information in a human-readable form and the
-`spice` field as a SPICE subcircuit.
+All identifiers in `transistors`, `primitives` and `outputs` are net indices
+that refer to the `nets` array. The `text` field carries the same information in
+a human-readable form and the `spice` field as a SPICE subcircuit.
 
 ## Top-level JSON
 
@@ -17,74 +17,65 @@ All identifiers below are net indices that refer to the `nets` array. The
   "ok": true,
   "tool": "swcirc",
   "version": "0.1.0",
-  "design": { ... },        // see below
-  "stats": { ... },         // transistor counts, search mode, verification
+  "design": { ... },            // interface and function roles
+  "stats": { ... },             // transistor counts, search and verification
   "power": { "vdd": 0, "gnd": 1 },
   "nets": [ ... ],
   "transistors": [ ... ],
-  "primitives": [ ... ],    // hierarchical, schematic-friendly grouping
-  "text": "...",            // human-readable netlist
-  "spice": "...",           // SPICE subcircuit
-  "warnings": [ ... ]       // optional, may be absent
+  "primitives": [ ... ],        // schematic-friendly grouping
+  "text": "...",                // human-readable netlist
+  "spice": "...",               // SPICE subcircuit
+  "warnings": [ ... ]           // optional; each item is {kind, message}
 }
 ```
 
-On failure the tool returns
-
-```jsonc
-{
-  "ok": false,
-  "tool": "swcirc",
-  "version": "0.1.0",
-  "error": {
-    "kind": "parse" | "synthesis" | "limit" | "internal",
-    "message": "unrecognised operator 'annd'",
-    "line": 3,
-    "column": 12,
-    "snippet": "Y = annd(X1, X2);"
-  }
-}
-```
+On failure the tool returns the error report described at the end of this
+document.
 
 ## `design`
 
 ```jsonc
 {
   "kind": "combinational" | "sequential",
-  "inputs": ["X1", "X2"],            // data inputs, declaration order
-  "outputs": ["S", "C"],             // all outputs, declaration order
-  "clock": "CLK" | null,             // sequential designs only
-  "states": [                        // sequential designs only, empty otherwise
+  "inputs": ["X1", "X2"],       // data inputs, declaration order
+  "outputs": ["S", "C"],        // all outlets, declaration order
+  "clock": "CLK" | null,        // sequential designs only
+  "states": [                   // sequential designs only; empty otherwise
     { "name": "Y", "trigger": "rising" | "falling" | "high" | "low" }
   ]
 }
 ```
 
-`trigger: "rising"`/`"falling"` are edge-triggered registers;
-`"high"`/`"low"` are level-sensitive latches.
+`trigger: "rising"`/`"falling"` denote edge-triggered registers;
+`"high"`/`"low"` denote level-sensitive latches.
 
 ## `stats`
 
 ```jsonc
 {
-  "pmos": 8,
-  "nmos": 8,
-  "transistors": 16,
-  "gates": 4,                  // complementary CMOS gates, inverters included
-  "inverters": 2,
+  "pmos": 7,
+  "nmos": 7,
+  "transistors": 14,
+  "gates": 4,                   // complementary CMOS gates (inverters included)
+  "inverters": 1,
   "search": {
     "mode": "exact" | "heuristic",
-    "optimal": true,           // true only when minimality was proven
-    "expanded": 128,           // search states expanded
-    "elapsedMs": 0.4,
-    "budget": "balanced"       // fast | balanced | exhaustive
+    "optimal": true,            // true only when minimality was proven
+    "expanded": 128,            // search states expanded
+    "candidates": 2048,         // gate candidates evaluated
+    "elapsedMs": 4.7,
+    "budget": "fast" | "balanced" | "exhaustive"
   },
   "verification": {
     "status": "passed" | "failed" | "skipped",
-    "checks": 4                // number of simulated cases
+    "checks": 8                 // individual output comparisons performed
   }
 }
 ```
+
+`stats.transistors` equals `pmos + nmos`. Storage elements are included in the
+counts; `gates` counts complementary CMOS gates only (transmission gates and
+the storage-element primitives are counted through their own transistors).
 
 ## `nets`
 
@@ -93,9 +84,9 @@ On failure the tool returns
 ```
 
 `role` is one of `vdd`, `gnd`, `input`, `output`, `state`, `clock`,
-`internal`, `clock_bar`. `aliases` is optional and lists extra port names that
-resolve to the same net (for example when an output is directly an input or a
-supply).
+`clock_bar`, `internal`. `aliases` is optional and lists additional port names
+that resolve to the same net (for example when an output is directly an input
+or a supply rail).
 
 ## `transistors`
 
@@ -108,55 +99,58 @@ supply).
   "source": 0,        // net id of the source terminal
   "drain": 6,         // net id of the drain terminal
   "bulk": 0,          // net id of the bulk (body) terminal
-  "weak": false       // true for minimum-size feedback devices (latch loops)
+  "weak": false       // present and true for minimum-size feedback devices
 }
 ```
 
-Source and drain are interchangeable for MOSFETs in a netlist; the tool always
-reports them in the orientation used by the gate description. `bulk` is `VDD`
-for PMOS and `GND` for NMOS. `weak` is omitted for ordinary strong devices.
+Source and drain are interchangeable for a MOSFET in a netlist; they are
+reported in the orientation used by the gate description. `bulk` is the `VDD`
+net for PMOS and the `GND` net for NMOS. `weak` is omitted for ordinary
+strong devices.
 
 ## `primitives`
 
-Primitives group transistors the way they are drawn and wired. A netlist is a
-flat transistor list; the primitives are a convenience for schematic display
-and manual assembly.
+Primitives group transistors the way they are drawn and wired. The flat
+transistor list is authoritative; the primitives are a convenience for manual
+assembly and for schematic display.
 
-### CMOS gate (pull-up / pull-down network)
+### CMOS gate
 
 ```jsonc
 {
-  "id": "G2",
+  "id": "G0",
   "kind": "cmos",
-  "label": "S",
-  "strength": "strong",            // "weak" for latch feedback inverters
   "output": 4,
   "inputs": [2, 3, 6, 7],
-  "pun": { "series": [             // pull-up network, PMOS transistors
+  "pun": { "series": [
       { "parallel": [ { "t": 8 }, { "t": 9 } ] },
       { "parallel": [ { "t": 10 }, { "t": 11 } ] }
   ] },
-  "pdn": { "parallel": [           // pull-down network, NMOS transistors
+  "pdn": { "parallel": [
       { "series": [ { "t": 4 }, { "t": 5 } ] },
       { "series": [ { "t": 6 }, { "t": 7 } ] }
-  ] }
+  ] },
+  "strength": "strong" | "weak"
 }
 ```
 
 An SP node is one of:
 
 ```jsonc
-{ "t": 8 }                    // a single transistor (its id)
-{ "series": [ ... ] }         // transistors in series, order matters for wiring
+{ "t": 8 }                    // a transistor id
+{ "series": [ ... ] }         // devices in series
 { "parallel": [ ... ] }       // branches in parallel
 ```
 
-The PUN conducts from `VDD` to `output` when the gate output is logic 1; the
-PDN conducts from `output` to `GND` when it is logic 0. Both networks are
-series-parallel and dual; a transistor's terminals in the tree are already
-listed in `transistors`, so the tree only says which devices belong where.
+The pull-up network conducts from `VDD` to `output` when the output is logic 1;
+the pull-down network conducts from `output` to `GND` when it is logic 0. Both
+networks are series-parallel and dual, and the transistor terminals themselves
+are listed in `transistors`; the trees only say which devices belong where.
+`strength: "weak"` marks the minimum-size feedback inverters of the latch
+loops.
 
-An inverter is a CMOS gate whose PUN and PDN contain one transistor each.
+An inverter is a CMOS gate whose pull-up and pull-down networks contain one
+device each.
 
 ### Transmission gate
 
@@ -164,15 +158,17 @@ An inverter is a CMOS gate whose PUN and PDN contain one transistor each.
 {
   "id": "T0",
   "kind": "tg",
-  "label": "T0",
-  "a": 6,                 // one side
-  "b": 7,                 // other side
-  "enable": 8,            // control net
-  "sense": "high",        // conducts while enable is high ("low" => low)
+  "a": 6,
+  "b": 7,
+  "enable": 8,
+  "sense": "high" | "low",
   "nmos": 21,
   "pmos": 22
 }
 ```
+
+The switch conducts while the `enable` net is equal to the polarity given by
+`sense`.
 
 ### Latch
 
@@ -180,14 +176,18 @@ An inverter is a CMOS gate whose PUN and PDN contain one transistor each.
 {
   "id": "L0",
   "kind": "latch",
-  "label": "Q",
-  "phase": "high",        // latch is transparent while the clock is high
-  "d": 9,                 // data input (next-state expression)
-  "q": 12,                // stored state output
-  "enable": 8,            // clock net
-  "children": ["T0", "I2", "I3"]
+  "phase": "high" | "low",
+  "d": 9,
+  "q": 12,
+  "enable": 8,
+  "children": ["T0", "G1", "G2"]
 }
 ```
+
+`phase: "high"` means the latch is transparent while the clock is high;
+`"low"` while it is low. `children` lists the transmission gate and inverters
+that make up the element; the child primitives also appear in the flat
+`primitives` array.
 
 ### Flip-flop
 
@@ -195,69 +195,105 @@ An inverter is a CMOS gate whose PUN and PDN contain one transistor each.
 {
   "id": "FF0",
   "kind": "dff",
-  "label": "Q",
-  "edge": "rising",
-  "d": 9,                 // data input (next-state expression)
-  "q": 12,                // stored state output
+  "edge": "rising" | "falling",
+  "d": 9,
+  "q": 12,
   "clock": 8,
-  "children": ["T0", "T1", "I2", "I3", "I4", "I5"]
+  "children": ["T1", "T2", "G3", "G4", "G5", "G6"]
 }
 ```
 
-`children` refers to other primitive ids (transmission gates and inverters)
-that make up the storage element. They also appear in the flat `primitives`
-array.
+A master-slave transmission-gate flip-flop: `d` is the data input, `q` the
+registered output, `children` the two transmission gates and four inverters.
+
+## `outputs`
+
+The `outputs` array is not present in the JSON (output port names are in
+`design.outputs`); the netlist's `outputs` bindings are used only internally.
+The net that carries an output can be found from the `nets` entries: output
+nets have role `output` or `state`, and aliases list ports that share an
+existing net.
 
 ## Human-readable (`text`) format
 
-```
+```text
 swcirc 0.1.0 -- transistor netlist
 design: combinational
 inputs:  X1 X2
 outputs: S C
-transistors: 16 (8 PMOS, 8 NMOS), 4 gates
-verified: yes (4 cases)
+transistors: 14 (7 PMOS, 7 NMOS), 4 gates
+verified: yes (8 checks)
 
 POWER
   VDD = net 0
   GND = net 1
 
-GATES
-  [I0] inverter, output nX1, input X1
-    PMOS M0: gate=X1 source=VDD drain=nX1 bulk=VDD
-    NMOS M1: gate=X1 source=nX1 drain=GND bulk=GND
-  [G2] gate, output S, inputs X1 X2 nX1 nX2
-    PUN: series(parallel(M8 gate=X1, M9 gate=X2), parallel(M10 gate=nX1, M11 gate=nX2))
-    PDN: parallel(series(M4 gate=X1, M5 gate=X2), series(M6 gate=nX1, M7 gate=nX2))
+PRIMITIVES
+  [G0] gate, output n0, inputs X1 X2
+    PUN: series(M2(gate=X1), M3(gate=X2))
+    PDN: parallel(M0(gate=X1), M1(gate=X2))
+    M2 PMOS: drain=n2 gate=X1 source=VDD bulk=VDD
+    ...
 
 TRANSISTORS
-  M0 pmos G=X1 S=VDD D=nX1 B=VDD
+  M0 nmos
+    gate=X1 source=n0 drain=GND bulk=GND
   ...
 
 NETS
-  VDD  power
+  VDD      net 0   vdd
   ...
 ```
 
+The `PRIMITIVES` section contains, for every primitive, the output and input
+nets, the pull-up and pull-down network expressions, and the full terminal list
+of every device in the primitive. The `TRANSISTORS` section is the flat list to
+work from when wiring, and `NETS` summarises every net and its role.
+
 ## SPICE
 
-```
+```text
 * swcirc 0.1.0 -- transistor netlist
 * design: combinational, verified
 .SUBCKT swcirc X1 X2 S C
-M0 nX1 X1 VDD VDD PMOS
-...
+M0 n0 X1 GND GND NMOS
+M1 ...
 .ENDS swcirc
 ```
 
-The PMOS/NMOS model names can be replaced with the models of your process.
-Supply nets `VDD` and `GND` are global nodes of the enclosing circuit.
+Ports are the data inputs, the clock (if any) and the outputs. Outputs that are
+tied directly to a supply rail or that alias an earlier port cannot be
+represented as separate SPICE nodes; they are documented with comment lines.
+The PMOS/NMOS model names in the `M` lines can be replaced with the models of
+the target process. `VDD` and `GND` are global nodes of the enclosing circuit.
 
 ## Semantics of a sequential netlist
 
-The state outputs are driven by the flip-flops/latches. At the active clock
-edge (or while a latch is transparent) the state output takes the value of its
-`d` input, which is the netlist implementation of the next-state expression.
-Storage elements contain weak feedback inverters (marked `weak: true`); size
-them minimum, and size the transmission gates and driver inverters normally.
-The clock inverter at the clock input is shared by all storage elements.
+State outputs are driven by the flip-flops/latches. At the active clock edge
+(or while a latch is transparent) the state output takes the value of its `d`
+input, which implements the next-state expression. Storage elements contain
+weak feedback inverters (marked `weak: true`); size them minimum, and size the
+transmission gates and driver inverters normally (roughly 2–4 times the
+minimum). The clock inverter at the clock input is shared by all storage
+elements. The simulated behaviour of every reported netlist is checked against
+its specification before it is returned, including the weak-device ratios.
+
+## Error report
+
+```jsonc
+{
+  "ok": false,
+  "tool": "swcirc",
+  "version": "0.1.0",
+  "error": {
+    "kind": "parse" | "synthesis" | "limit" | "internal",
+    "message": "unknown function 'annd'; expected not, and, or, nand, nor, xor, xnor, mux or buf",
+    "line": 2,
+    "column": 5,
+    "snippet": "Y = annd(X, X);"
+  }
+}
+```
+
+`line`, `column` and `snippet` are present for lexical and syntactic problems;
+semantic errors may omit them.

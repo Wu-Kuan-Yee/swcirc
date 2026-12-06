@@ -173,12 +173,19 @@ port: T, CLK, Q;
 next<up>(Q) = xor(T, Q);
 ```
 
-Active-low transparent latch:
+Active-low transparent D latch:
 
 ```
-port: D, EN, Q;
+port: CLK, D, Q;
 next<down_flat>(Q) = D;
 ```
 
-(The `EN` port in the last example is a data input; the latch is transparent
-while the clock is low. Use the `clock:` statement to rename the clock.)
+The latch is transparent while the clock is low and holds while it is high. All
+sequential elements of a design share one clock; use the `clock:` statement if
+the clock port should not be called `CLK`:
+
+```
+port: CK, T, Q;
+clock: CK;
+next<up>(Q) = xor(T, Q);
+```

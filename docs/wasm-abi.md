@@ -27,6 +27,8 @@ UTF-8; all pointers are offsets into the module's exported `memory`.
 
 `swcirc_run` never traps for invalid input; it returns a JSON object with
 `"ok": false` and an `error` object (see [netlist-format.md](netlist-format.md)).
+The engine does not read a clock in WebAssembly builds, so `stats.search.elapsedMs`
+is reported as `0` there; the host can time the call itself.
 The result buffer is owned by the module and remains valid until the next call
 to `swcirc_run`, `swcirc_alloc` or `swcirc_dealloc`; copy it if you need to keep
 it.
