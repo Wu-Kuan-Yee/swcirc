@@ -367,15 +367,21 @@ Nothing in the repository contains signing identities or secrets.
 
 ### 4.4 Icons and generated platform projects
 
-The icon set is generated from the 1024×1024 source `app/icons/swcirc-icon.png`:
+The icon set is generated from the square vector source
+`app/icons/swcirc-icon.svg`:
 
 ```sh
-npx --yes @tauri-apps/cli@2 icon app/icons/swcirc-icon.png --output app/src-tauri/icons
+cd app
+npx --yes @tauri-apps/cli@2 icon icons/swcirc-icon.svg --output src-tauri/icons
 ```
 
 This writes the desktop icons (`icon.icns`, `icon.ico`, PNG sizes), the iOS
 `AppIcon` set and the Android `mipmap-*` launchers. The generated files are
-committed; regenerating them is only needed when the source icon changes.
+committed; regenerating them is only needed when the source icon changes. The
+web favicons (`web/public/icon-*.png`, `favicon.png`, `apple-touch-icon.png`)
+and the HarmonyOS launcher icons are generated from the same source and must be
+refreshed alongside the Tauri icons; the generated Android/iOS projects under
+`app/src-tauri/gen` are committed copies as well.
 
 The Android project (`app/src-tauri/gen/android`) and the iOS project
 (`app/src-tauri/gen/apple`, generated with `xcodegen` and CocoaPods) are

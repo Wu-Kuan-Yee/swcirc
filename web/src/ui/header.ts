@@ -17,38 +17,18 @@ export interface HeaderView {
   sync(): void;
 }
 
-function brandLogo(): SVGSVGElement {
-  return svgEl(
-    "svg",
-    {
-      class: "brand-logo",
-      attrs: {
-        viewBox: "0 0 32 32",
-        width: 32,
-        height: 32,
-        "aria-hidden": "true",
-        focusable: "false",
-      },
+function brandLogo(): HTMLElement {
+  return el("img", {
+    class: "brand-logo",
+    attrs: {
+      src: "./icon-192.png",
+      width: 34,
+      height: 34,
+      alt: "",
+      "aria-hidden": "true",
+      decoding: "async",
     },
-    [
-      svgEl("rect", {
-        class: "brand-logo-bg",
-        attrs: { width: 32, height: 32, rx: 8 },
-      }),
-      svgEl("path", {
-        class: "brand-logo-rail",
-        attrs: { d: "M5 7h22M5 25h22" },
-      }),
-      svgEl("path", {
-        class: "brand-logo-ink",
-        attrs: { d: "M6 16h4M10 11v10l9-5zM22.4 16H27" },
-      }),
-      svgEl("circle", {
-        class: "brand-logo-ink",
-        attrs: { cx: 20.7, cy: 16, r: 1.6 },
-      }),
-    ],
-  );
+  });
 }
 
 function themeIcons(): SVGSVGElement[] {
