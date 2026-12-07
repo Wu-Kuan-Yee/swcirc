@@ -325,6 +325,108 @@ mod tests {
     }
 
     #[test]
+    fn parses_operator_aliases() {
+        let program = parse("port: A, B, C, D, Y;\nY = ~A * B + C && D;\n").unwrap();
+        match &program.statements[0] {
+            Statement::Assign { expr, .. } => {
+                // `+` and `*` mean OR/AND; `~` means NOT; precedence is
+                // unary > AND > XOR > OR.
+                assert_eq!(
+                    *expr,
+                    Expr::Call(
+                        Op::Or,
+                        alloc::vec![
+                            Expr::Call(
+                                Op::And,
+                                alloc::vec![
+                                    Expr::Call(Op::Not, alloc::vec![Expr::Var(String::from("A"))]),
+                                    Expr::Var(String::from("B"))
+                                ]
+                            ),
+                            Expr::Call(
+                                Op::And,
+                                alloc::vec![
+                                    Expr::Var(String::from("C")),
+                                    Expr::Var(String::from("D"))
+                                ]
+                            )
+                        ]
+                    )
+                );
+            }
+            other => panic!("unexpected statement {other:?}"),
+        }
+    }
+
+    #[test]
+    fn parentheses_override_precedence() {
+        let program = parse("port: A, B, C, Y;\nY = (A | B) & C;\n").unwrap();
+        match &program.statements[0] {
+            Statement::Assign { expr, .. } => {
+                assert_eq!(
+                    *expr,
+                    Expr::Call(
+                        Op::And,
+                        alloc::vec![
+                            Expr::Call(
+                                Op::Or,
+                                alloc::vec![
+                                    Expr::Var(String::from("A")),
+                                    Expr::Var(String::from("B"))
+                                ]
+                            ),
+                            Expr::Var(String::from("C"))
+                        ]
+                    )
+                );
+            }
+            other => panic!("unexpected statement {other:?}"),
+        }
+    }
+
+    #[test]
+    fn infix_and_function_forms_mix() {
+        let program = parse("port: A, B, C, Y;\nY = not(A & B) | (C ^ ~A);\n").unwrap();
+        match &program.statements[0] {
+            Statement::Assign { expr, .. } => match expr {
+                Expr::Call(Op::Or, args) => {
+                    assert_eq!(args.len(), 2);
+                    assert!(matches!(args[0], Expr::Call(Op::Not, _)));
+                    assert!(matches!(args[1], Expr::Call(Op::Xor, _)));
+                }
+                other => panic!("unexpected expression {other:?}"),
+            },
+            other => panic!("unexpected statement {other:?}"),
+        }
+    }
+
+    #[test]
+    fn doubled_boolean_operators() {
+        let program = parse("port: A, B, C, Y;\nY = A && B || C;\n").unwrap();
+        match &program.statements[0] {
+            Statement::Assign { expr, .. } => match expr {
+                Expr::Call(Op::Or, args) => {
+                    assert!(matches!(args[0], Expr::Call(Op::And, _)));
+                }
+                other => panic!("unexpected expression {other:?}"),
+            },
+            other => panic!("unexpected statement {other:?}"),
+        }
+    }
+
+    #[test]
+    fn parses_operator_sequential_expression() {
+        let program = parse("port: CLK, E, D, Q;\nnext<up>(Q) = (~E & Q) | (E & D);\n").unwrap();
+        match &program.statements[0] {
+            Statement::Next { edge, name, .. } => {
+                assert_eq!(*edge, Edge::Up);
+                assert_eq!(name, "Q");
+            }
+            other => panic!("unexpected statement {other:?}"),
+        }
+    }
+
+    #[test]
     fn rejects_unknown_function() {
         let error = parse("port: X, Y;\nY = annd(X, X);\n").unwrap_err();
         assert!(error.message.contains("unknown function"));

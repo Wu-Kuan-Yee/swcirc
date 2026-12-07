@@ -101,8 +101,12 @@ next<up>(Y) = not(Y);                    # rising-edge state update
 ```
 
 Full language reference: [docs/input-language.md](docs/input-language.md).
-The operators are `not`, `and`, `or`, `nand`, `nor`, `xor`, `xnor`, `mux`,
-`buf`, constants `0`/`1`, and the infix forms `!`, `&`, `^`, `|`.
+Expressions can use the function form (`and`, `or`, `not`, `nand`, `nor`,
+`xor`, `xnor`, `mux`, `buf`, constants `0`/`1`) or infix operators with the
+usual precedence and parentheses: `~`/`!` (NOT), `&`/`&&`/`*` (AND), `^`
+(XOR), `|`/`||`/`+` (OR). The two notations can be mixed. For example
+`next<up>(Q) = (~E & Q) | (E & D);` is the same as
+`next<up>(Q) = or(and(not(E), Q), and(E, D));`.
 
 ## How it works
 

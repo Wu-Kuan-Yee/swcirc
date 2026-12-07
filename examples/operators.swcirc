@@ -1,0 +1,7 @@
+# Operator-style expressions can be mixed freely with the function form.
+# Precedence (highest to lowest): ~/!  then  &/*  then  ^  then  |/+.
+# Parentheses override the default precedence.
+port: X1, X2, X3, Y1, Y2;
+
+Y1 = X1 & X2 | ~X3;
+Y2 = (X1 | X2) & (X3 ^ X1);

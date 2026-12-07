@@ -91,7 +91,30 @@ pub fn tokenize(source: &str) -> Result<Vec<Token>> {
                     index += 1;
                 }
             }
-            ':' | ';' | ',' | '=' | '(' | ')' | '<' | '>' | '!' | '&' | '^' | '|' => {
+            '&' | '|' => {
+                // Accept both the single-character boolean operators and the
+                // C-style doubled forms (`&&`, `||`); both map to the same
+                // canonical token so precedence handling stays in one place.
+                let doubled = match ch {
+                    '&' => chars.get(index + 1) == Some(&'&'),
+                    _ => chars.get(index + 1) == Some(&'|'),
+                };
+                let kind = if ch == '&' {
+                    TokenKind::Amp
+                } else {
+                    TokenKind::Pipe
+                };
+                tokens.push(Token {
+                    kind,
+                    text: String::new(),
+                    line,
+                    column,
+                });
+                let width = if doubled { 2 } else { 1 };
+                index += width;
+                column += width as u32;
+            }
+            ':' | ';' | ',' | '=' | '(' | ')' | '<' | '>' | '!' | '~' | '*' | '+' | '^' => {
                 let kind = match ch {
                     ':' => TokenKind::Colon,
                     ';' => TokenKind::Semi,
@@ -101,10 +124,12 @@ pub fn tokenize(source: &str) -> Result<Vec<Token>> {
                     ')' => TokenKind::RParen,
                     '<' => TokenKind::Lt,
                     '>' => TokenKind::Gt,
-                    '!' => TokenKind::Bang,
-                    '&' => TokenKind::Amp,
-                    '^' => TokenKind::Caret,
-                    _ => TokenKind::Pipe,
+                    '!' | '~' => TokenKind::Bang,
+                    // `*` is an alias for AND and `+` for OR; the parser only
+                    // ever sees the canonical Amp/Pipe tokens.
+                    '*' => TokenKind::Amp,
+                    '+' => TokenKind::Pipe,
+                    _ => TokenKind::Caret,
                 };
                 tokens.push(Token {
                     kind,

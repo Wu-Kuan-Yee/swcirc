@@ -16,11 +16,12 @@ export interface HelpDialog {
 const SAMPLE = `# Behaviour, not structure.
 port: X1, X2, CL, S, C;
 
-S = xor(xor(X1, X2), CL);
-C = xor(and(X1, X2), and(xor(X1, X2), CL));
+# Operators (~ ! & * ^ + |) or the equivalent function calls:
+S = (X1 ^ X2) ^ CL;
+C = (X1 & X2) | (CL & (X1 ^ X2));
 
 # Registers and latches
-next<up>(Q) = xor(T, Q);
+next<up>(Q) = ~Q;
 next<down_flat>(Q) = D;`;
 
 function closeIcon(): SVGSVGElement {

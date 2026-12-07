@@ -102,15 +102,36 @@ names. The result of every operator is 1 bit.
 | `buf(a)` | identity (same as `a`) |
 | `( expression )` | grouping |
 
-Infix operators are supported as well, with the usual precedence
-(`!` > `&` > `^` > `|`):
+Infix operators are supported as well. They can be mixed freely with the
+function-call forms shown above:
 
 | Operator | Meaning |
 | --- | --- |
-| `!a` | NOT |
-| `a & b` | AND |
+| `!a`, `~a` | NOT |
+| `a & b`, `a && b`, `a * b` | AND |
 | `a ^ b` | XOR |
-| `a \| b` | OR |
+| `a \| b`, `a \|\| b`, `a + b` | OR |
+
+The default precedence, from highest to lowest, is
+
+```
+~  !            (unary NOT)
+&  &&  *        (AND)
+^               (XOR)
+|  ||  +        (OR)
+```
+
+so `X1 & X2 | ~X3` means `(X1 & X2) | (not X3)`, and `A + B * C` means
+`A | (B & C)`. Parentheses override the default precedence:
+`(A | B) & C` is `and(or(A, B), C)`.
+
+The operator and function forms are completely equivalent — choose whichever
+reads better. For example, these two next-state equations are identical:
+
+```
+next<up>(Q) = (~E & Q) | (E & D);
+next<up>(Q) = or(and(not(E), Q), and(E, D));
+```
 
 `and`, `or`, `xor`, `nand`, `nor` are associative and accept two or more
 arguments; `not`, `xnor` and `buf` accept one argument except `xnor`, which
@@ -170,6 +191,14 @@ Full adder:
 port: X1, X2, CL, S, C;
 S = xor(xor(X1, X2), CL);
 C = xor(and(X1, X2), and(xor(X1, X2), CL));
+```
+
+Operator notation (same semantics, with parentheses controlling precedence):
+
+```
+port: X1, X2, X3, Y1, Y2;
+Y1 = X1 & X2 | ~X3;
+Y2 = (X1 | X2) & (X3 ^ X1);
 ```
 
 Rising-edge toggle flip-flop:

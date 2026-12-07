@@ -1,0 +1,4 @@
+# A rising-edge enabled D flip-flop written with operators only:
+# the next state is Q when E is low, and D when E is high.
+port: CLK, E, D, Q;
+next<up>(Q) = (~E & Q) | (E & D);
