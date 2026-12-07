@@ -45,32 +45,32 @@ C = xor(and(X1, X2), and(xor(X1, X2), CL));
 const dffRising = `# Rising-edge triggered toggle flip-flop.
 # Q+ is the value of Q taken at the rising clock edge.
 port: CLK, T, Q;
-next<up>(Q) = xor(T, Q);
+next<rising>(Q) = xor(T, Q);
 `;
 
 const dffFalling = `# Falling-edge triggered toggle flip-flop.
 port: CLK, T, Q;
-next<down>(Q) = xor(T, Q);
+next<falling>(Q) = xor(T, Q);
 `;
 
 const latchHigh = `# High-level-sensitive transparent D latch.
 # Q follows D while the clock is high and holds its value while it is low.
 port: CLK, D, Q;
-next<up_flat>(Q) = D;
+latch<high>(Q) = D;
 `;
 
 const latchLow = `# Low-level-sensitive transparent D latch.
 # Q follows D while the clock is low and holds its value while it is high.
 port: CLK, D, Q;
-next<down_flat>(Q) = D;
+latch<low>(Q) = D;
 `;
 
 const counter2 = `# Two-bit synchronous binary counter with enable.
 # Both state bits share one clock inverter; the next-state logic is synthesised
 # as a single multi-output combinational block.
 port: CLK, EN, Q0, Q1;
-next<up>(Q0) = xor(and(EN, not(Q1)), Q0);
-next<up>(Q1) = xor(and(EN, Q0), Q1);
+next<rising>(Q0) = xor(and(EN, not(Q1)), Q0);
+next<rising>(Q1) = xor(and(EN, Q0), Q1);
 `;
 
 export const EXAMPLES: ExampleDesign[] = [

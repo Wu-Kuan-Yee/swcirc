@@ -43,7 +43,7 @@
   "header.themeLight": "Chiaro",
   "help.close": "Chiudi",
   "help.examples": "Apri il menu Esempi per caricare un progetto completo.",
-  "help.inputHelp": "Descrivi le porte e il comportamento con equazioni booleane. Le uscite combinatorie usano '=', i registri usano next<up>, next<down>, next<up_flat> o next<down_flat>.",
+  "help.inputHelp": "Descrivi le porte e il comportamento con equazioni booleane. Le uscite combinatorie usano '=', i registri usano next<rising>, next<falling>, latch<high> o latch<low>.",
   "help.inputLanguage": "Linguaggio di progetto",
   "help.model": "Modello di output",
   "help.modelHelp": "Ogni risultato è una netlist CMOS complementare statica: rete di pull-up PMOS, rete di pull-down NMOS, una rete di alimentazione e una di massa, più tutti i terminali dei transistori.",

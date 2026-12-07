@@ -18,6 +18,15 @@ Reads a design description (from FILE, from --expr, or from standard input) and
 prints the transistor netlist that implements it with the smallest number of
 PMOS and NMOS devices.
 
+LANGUAGE:
+    port: X, Y;                 every external pin, once
+    Y = expression;             combinational output
+    next<rising>(Q)  = expr;    edge-triggered register (or next<falling>)
+    latch<high>(Q)   = expr;    transparent latch (or latch<low>)
+    assume: expression;         environment constraint (makes rows don't-care)
+    assert: expression;         property checked by the verifier
+    forbidden: expression;      same as assume: ~(expression);
+
 OPTIONS:
     -e, --expr <TEXT>       design source given on the command line
     -f, --format <FORMAT>   output format: text (default), json, spice

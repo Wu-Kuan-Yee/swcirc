@@ -24,6 +24,10 @@ export interface Design {
   outputs: string[];
   clock: string | null;
   states: DesignState[];
+  /** Environment assumptions (`assume:` constraints), textually rendered. */
+  assume?: string[];
+  /** Circuit assertions (`assert:` constraints), textually rendered. */
+  assert?: string[];
 }
 
 export interface SearchStats {

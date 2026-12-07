@@ -45,7 +45,7 @@
   "header.themeLight": "Açık",
   "help.close": "Kapat",
   "help.examples": "Eksiksiz bir tasarım yüklemek için örnekler menüsünü açın.",
-  "help.inputHelp": "Bağlantı noktalarını ve davranışı Boole denklemleriyle tanımlayın. Birleşimsel çıkışlar '=' kullanır; yazmaçlar next<up>, next<down>, next<up_flat> veya next<down_flat> kullanır.",
+  "help.inputHelp": "Bağlantı noktalarını ve davranışı Boole denklemleriyle tanımlayın. Birleşimsel çıkışlar '=' kullanır; yazmaçlar next<rising>, next<falling>, latch<high> veya latch<low> kullanır.",
   "help.inputLanguage": "Tasarım dili",
   "help.model": "Çıktı modeli",
   "help.modelHelp": "Her sonuç statik tamamlayıcı bir CMOS netlisttir: PMOS yukarı çekme ağı, NMOS aşağı çekme ağı, bir besleme ve bir toprak neti ile her transistörün tüm terminalleri.",

@@ -62,14 +62,17 @@ impl Parser<'_> {
                 TokenKind::Ident if token.text == "next" => {
                     self.advance();
                     self.expect(TokenKind::Lt, "expected '<' after 'next'")?;
-                    let edge_token = self.expect(TokenKind::Ident, "expected a trigger type")?;
-                    let text = edge_token.text.clone();
-                    let edge = Edge::from_name(&text).ok_or_else(|| {
-                        self.error_at(
-                            &edge_token,
-                            "unknown trigger; expected up, down, up_flat or down_flat",
-                        )
-                    })?;
+                    let trigger_token = self.expect(TokenKind::Ident, "expected a trigger type")?;
+                    let trigger = match trigger_token.text.as_str() {
+                        "rising" => Edge::Rising,
+                        "falling" => Edge::Falling,
+                        _ => {
+                            return Err(self.error_at(
+                                &trigger_token,
+                                "unknown register trigger; expected rising or falling",
+                            ));
+                        }
+                    };
                     self.expect(TokenKind::Gt, "expected '>' after trigger type")?;
                     self.expect(TokenKind::LParen, "expected '(' after 'next<...>'")?;
                     let name = self.expect_ident("expected a state output name")?;
@@ -77,9 +80,59 @@ impl Parser<'_> {
                     self.expect(TokenKind::Eq, "expected '=' after next-state target")?;
                     let expr = self.expression()?;
                     self.expect(TokenKind::Semi, "expected ';' after next-state equation")?;
-                    program
-                        .statements
-                        .push(Statement::Next { edge, name, expr });
+                    program.statements.push(Statement::StateUpdate {
+                        trigger,
+                        name,
+                        expr,
+                    });
+                }
+                TokenKind::Ident if token.text == "latch" => {
+                    self.advance();
+                    self.expect(TokenKind::Lt, "expected '<' after 'latch'")?;
+                    let phase_token = self.expect(TokenKind::Ident, "expected a latch phase")?;
+                    let trigger = match phase_token.text.as_str() {
+                        "high" => Edge::High,
+                        "low" => Edge::Low,
+                        _ => {
+                            return Err(self.error_at(
+                                &phase_token,
+                                "unknown latch phase; expected high or low",
+                            ));
+                        }
+                    };
+                    self.expect(TokenKind::Gt, "expected '>' after latch phase")?;
+                    self.expect(TokenKind::LParen, "expected '(' after 'latch<...>'")?;
+                    let name = self.expect_ident("expected a state output name")?;
+                    self.expect(TokenKind::RParen, "expected ')' after state output name")?;
+                    self.expect(TokenKind::Eq, "expected '=' after next-state target")?;
+                    let expr = self.expression()?;
+                    self.expect(TokenKind::Semi, "expected ';' after next-state equation")?;
+                    program.statements.push(Statement::StateUpdate {
+                        trigger,
+                        name,
+                        expr,
+                    });
+                }
+                TokenKind::Ident if token.text == "assume" => {
+                    self.advance();
+                    self.expect(TokenKind::Colon, "expected ':' after 'assume'")?;
+                    let expr = self.expression()?;
+                    self.expect(TokenKind::Semi, "expected ';' after assume constraint")?;
+                    program.assumes.push(expr);
+                }
+                TokenKind::Ident if token.text == "assert" => {
+                    self.advance();
+                    self.expect(TokenKind::Colon, "expected ':' after 'assert'")?;
+                    let expr = self.expression()?;
+                    self.expect(TokenKind::Semi, "expected ';' after assert constraint")?;
+                    program.asserts.push(expr);
+                }
+                TokenKind::Ident if token.text == "forbidden" => {
+                    self.advance();
+                    self.expect(TokenKind::Colon, "expected ':' after 'forbidden'")?;
+                    let expr = self.expression()?;
+                    self.expect(TokenKind::Semi, "expected ';' after forbidden constraint")?;
+                    program.assumes.push(Expr::Call(Op::Not, alloc::vec![expr]));
                 }
                 TokenKind::Ident => {
                     let name = token.text.clone();
@@ -168,7 +221,7 @@ impl Parser<'_> {
                         self.error_at(
                             &token,
                             &format!(
-                                "unknown function '{}'; expected not, and, or, nand, nor, xor, xnor, mux or buf",
+                                "unknown function '{}'; expected not, and, or, nand, nor, xor, xnor, mux, buf, onehot or onehot0",
                                 token.text
                             ),
                         )
@@ -314,10 +367,10 @@ mod tests {
 
     #[test]
     fn parses_sequential() {
-        let program = parse("port: T, Q;\nnext<up>(Q) = xor(T, Q);\n").unwrap();
+        let program = parse("port: T, Q;\nnext<rising>(Q) = xor(T, Q);\n").unwrap();
         match &program.statements[0] {
-            Statement::Next { edge, name, .. } => {
-                assert_eq!(*edge, Edge::Up);
+            Statement::StateUpdate { trigger, name, .. } => {
+                assert_eq!(*trigger, Edge::Rising);
                 assert_eq!(name, "Q");
             }
             other => panic!("unexpected statement {other:?}"),
@@ -416,11 +469,82 @@ mod tests {
 
     #[test]
     fn parses_operator_sequential_expression() {
-        let program = parse("port: CLK, E, D, Q;\nnext<up>(Q) = (~E & Q) | (E & D);\n").unwrap();
+        let program =
+            parse("port: CLK, E, D, Q;\nnext<rising>(Q) = (~E & Q) | (E & D);\n").unwrap();
         match &program.statements[0] {
-            Statement::Next { edge, name, .. } => {
-                assert_eq!(*edge, Edge::Up);
+            Statement::StateUpdate { trigger, name, .. } => {
+                assert_eq!(*trigger, Edge::Rising);
                 assert_eq!(name, "Q");
+            }
+            other => panic!("unexpected statement {other:?}"),
+        }
+    }
+
+    #[test]
+    fn parses_latch_phases() {
+        let program = parse("port: D, Q;\nlatch<high>(Q) = D;\n").unwrap();
+        match &program.statements[0] {
+            Statement::StateUpdate { trigger, name, .. } => {
+                assert_eq!(*trigger, Edge::High);
+                assert_eq!(name, "Q");
+            }
+            other => panic!("unexpected statement {other:?}"),
+        }
+        let program = parse("port: D, Q;\nlatch<low>(Q) = D;\n").unwrap();
+        match &program.statements[0] {
+            Statement::StateUpdate { trigger, .. } => assert_eq!(*trigger, Edge::Low),
+            other => panic!("unexpected statement {other:?}"),
+        }
+    }
+
+    #[test]
+    fn rejects_old_trigger_names() {
+        for source in [
+            "port: T, Q;\nnext<up>(Q) = T;\n",
+            "port: T, Q;\nnext<down>(Q) = T;\n",
+            "port: T, Q;\nnext<up_flat>(Q) = T;\n",
+            "port: T, Q;\nnext<down_flat>(Q) = T;\n",
+        ] {
+            let error = parse(source).unwrap_err();
+            assert!(
+                error.message.contains("unknown register trigger"),
+                "{}",
+                error.message
+            );
+        }
+        assert!(parse("port: D, Q;\nlatch<rising>(Q) = D;\n")
+            .unwrap_err()
+            .message
+            .contains("unknown latch phase"));
+    }
+
+    #[test]
+    fn parses_constraints() {
+        let program =
+            parse("port: S, R, Q, QN;\nassume: ~(S & R);\nassert: Q ^ QN;\nforbidden: S & R;\n")
+                .unwrap();
+        assert_eq!(program.assumes.len(), 2);
+        assert_eq!(program.asserts.len(), 1);
+        // `forbidden: X` is sugar for `assume: ~X`.
+        assert!(matches!(
+            program.assumes[1],
+            Expr::Call(Op::Not, ref args) if matches!(args[0], Expr::Call(Op::And, _))
+        ));
+    }
+
+    #[test]
+    fn parses_onehot_functions() {
+        let program = parse("port: A, B, Y;\nY = onehot(A, B);\n").unwrap();
+        match &program.statements[0] {
+            Statement::Assign { expr, .. } => {
+                assert!(matches!(expr, Expr::Call(Op::OneHot, args) if args.len() == 2));
+            }
+            other => panic!("unexpected statement {other:?}"),
+        }
+        let program = parse("port: A, B, Y;\nY = onehot0(A, B);\n").unwrap();
+        match &program.statements[0] {
+            Statement::Assign { expr, .. } => {
+                assert!(matches!(expr, Expr::Call(Op::OneHot0, args) if args.len() == 2));
             }
             other => panic!("unexpected statement {other:?}"),
         }

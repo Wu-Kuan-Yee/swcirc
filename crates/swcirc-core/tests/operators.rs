@@ -81,10 +81,10 @@ fn mixed_function_and_operator_syntax() {
 #[test]
 fn sequential_operator_expression() {
     assert_same_function(
-        "port: CLK, E, D, Q;\nnext<up>(Q) = (~E & Q) | (E & D);\n",
-        "port: CLK, E, D, Q;\nnext<up>(Q) = or(and(not(E), Q), and(E, D));\n",
+        "port: CLK, E, D, Q;\nnext<rising>(Q) = (~E & Q) | (E & D);\n",
+        "port: CLK, E, D, Q;\nnext<rising>(Q) = or(and(not(E), Q), and(E, D));\n",
     );
-    assert_synthesises("port: CLK, E, D, Q;\nnext<up>(Q) = (~E & Q) | (E & D);\n");
+    assert_synthesises("port: CLK, E, D, Q;\nnext<rising>(Q) = (~E & Q) | (E & D);\n");
 }
 
 #[test]

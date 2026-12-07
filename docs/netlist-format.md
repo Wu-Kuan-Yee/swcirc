@@ -42,12 +42,17 @@ document.
   "clock": "CLK" | null,        // sequential designs only
   "states": [                   // sequential designs only; empty otherwise
     { "name": "Y", "trigger": "rising" | "falling" | "high" | "low" }
-  ]
+  ],
+  "assume": ["not(and(S, R))"], // environment assumptions, source order
+  "assert": ["xor(Q, QN)"]      // properties checked by the verifier
 }
 ```
 
 `trigger: "rising"`/`"falling"` denote edge-triggered registers;
-`"high"`/`"low"` denote level-sensitive latches.
+`"high"`/`"low"` denote level-sensitive latches. The `assume` entries define
+the care set: rows outside it are don't-cares, so the reported behaviour of the
+netlist is guaranteed only on legal rows. `assert` entries are Boolean
+properties that passed switch-level verification on every legal row.
 
 ## `stats`
 
@@ -68,7 +73,7 @@ document.
   },
   "verification": {
     "status": "passed" | "failed" | "skipped",
-    "checks": 8                 // individual output comparisons performed
+    "checks": 8                 // legal-row output and assertion checks performed
   }
 }
 ```

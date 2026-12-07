@@ -33,10 +33,15 @@ connection table, wire the parts up, done.
 - **Smaller than the textbook answers**: a 2-input XOR is 10 transistors
   (rather than the usual 12), a half adder is 14 (rather than 16), an inverter
   is 2 and a NAND gate is 4.
-- **Sequential elements**: `next<up>`, `next<down>`, `next<up_flat>` and
-  `next<down_flat>` synthesise master-slave edge-triggered flip-flops and
-  level-sensitive latches around minimal next-state logic, sharing one clock
-  inverter.
+- **Sequential elements**: `next<rising>` / `next<falling>` synthesise
+  master-slave edge-triggered flip-flops, and `latch<high>` / `latch<low>`
+  synthesise level-sensitive transparent latches, around minimal next-state
+  logic that shares one clock inverter.
+- **Assumptions and assertions**: `assume:` marks input/state combinations the
+  environment never presents (they become don't-cares for minimisation),
+  `assert:` checks properties of the generated circuit such as complementary
+  latch outputs. This makes conflict-free SR latches and one-hot input spaces
+  directly expressible; violations are reported with a counterexample.
 - **Self-verifying**: every generated netlist is simulated device by device
   against the specified truth table and edge behaviour before it is reported.
   A netlist that does not pass is never handed out.
@@ -97,7 +102,15 @@ port: X1, X2, CL, S, C;                  # every external pin
 S = xor(xor(X1, X2), CL);                # combinational outputs
 C = xor(and(X1, X2), and(xor(X1, X2), CL));
 
-next<up>(Y) = not(Y);                    # rising-edge state update
+next<rising>(Y) = not(Y);                # rising-edge state update
+latch<high>(Q)  = D;                     # transparent-high latch
+```
+
+Constraints are written as statements:
+
+```
+assume: ~(S & R);                        # environment guarantee
+assert: Q ^ QN;                          # property the circuit must satisfy
 ```
 
 Full language reference: [docs/input-language.md](docs/input-language.md).
@@ -105,19 +118,23 @@ Expressions can use the function form (`and`, `or`, `not`, `nand`, `nor`,
 `xor`, `xnor`, `mux`, `buf`, constants `0`/`1`) or infix operators with the
 usual precedence and parentheses: `~`/`!` (NOT), `&`/`&&`/`*` (AND), `^`
 (XOR), `|`/`||`/`+` (OR). The two notations can be mixed. For example
-`next<up>(Q) = (~E & Q) | (E & D);` is the same as
-`next<up>(Q) = or(and(not(E), Q), and(E, D));`.
+`next<rising>(Q) = (~E & Q) | (E & D);` is the same as
+`next<rising>(Q) = or(and(not(E), Q), and(E, D));`.
 
 ## How it works
 
-1. Parse the equations and evaluate every output and next-state function over
-   all input/state combinations (bit-parallel truth tables).
+1. Parse the equations and constraints, and evaluate every output and
+   next-state function over all input/state combinations (bit-parallel truth
+   tables). `assume` constraints define the care set; rows outside it become
+   don't-cares.
 2. Search for the cheapest network of static complementary CMOS gates — a
    best-first search for a good upper bound, then an exact uniform-cost search
    with a tight cost ceiling to prove minimality where the budget allows. The
    exact engine is limited to four input/state variables; designs with 5-20
    variables are mapped with a structural BDD/multiplexer fallback that is
-   verified but not minimal.
+   verified but not minimal. Verification only checks legal input/state rows
+   and fails with a counterexample if an `assert` property is violated or a
+   legal trace reaches a state that violates an `assume` constraint.
 3. Wrap sequential outputs in transmission-gate master-slave flip-flops or
    level-sensitive latches, sharing the clock inverter.
 4. Emit the netlist (JSON, human-readable text, SPICE) and verify it with a

@@ -43,7 +43,7 @@
   "header.themeLight": "Light",
   "help.close": "Close",
   "help.examples": "Open the examples menu to load a complete design.",
-  "help.inputHelp": "Describe ports and behaviour with Boolean equations. Combinational outputs use '=', registers use next<up>, next<down>, next<up_flat> or next<down_flat>.",
+  "help.inputHelp": "Describe ports and behaviour with Boolean equations. Combinational outputs use '=', registers use next<rising> or next<falling>, and transparent latches use latch<high> or latch<low>.",
   "help.inputLanguage": "Design language",
   "help.model": "Output model",
   "help.modelHelp": "Every result is a static complementary CMOS netlist: PMOS pull-up network, NMOS pull-down network, one supply and one ground net, plus every transistor terminal.",

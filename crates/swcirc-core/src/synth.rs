@@ -166,17 +166,53 @@ pub struct Network {
     pub warnings: Vec<String>,
 }
 
+/// A target function together with its care mask in the compact 64-bit
+/// representation used by the exact search.
+#[derive(Debug, Clone, Copy)]
+struct TargetSpec {
+    /// The required function; only rows selected by `care` matter.
+    target: u64,
+    /// Rows that the environment can actually present.
+    care: u64,
+}
+
+impl TargetSpec {
+    /// True when a candidate function satisfies this target on every care row.
+    fn matches(self, candidate: u64) -> bool {
+        (candidate ^ self.target) & self.care == 0
+    }
+
+    fn covered_by_signal(self, signals: &[u64]) -> bool {
+        signals.iter().any(|&signal| self.matches(signal))
+    }
+
+    fn constant_false(self) -> bool {
+        self.matches(0)
+    }
+
+    fn constant_true(self) -> bool {
+        self.matches(u64::MAX)
+    }
+}
+
 /// Synthesise a transistor network for the given output functions.
 ///
-/// `targets` are the Boolean functions to realise, all over the same number of
-/// variables. The result is minimal when `optimal` is true.
-pub fn synthesize(targets: &[TruthTable], opts: Options) -> Result<Network> {
+/// `targets` are the Boolean functions to realise and `care` marks the rows
+/// that the environment can actually present. Rows outside the care set are
+/// don't-cares that the search may fill in however it likes. The result is
+/// minimal when `optimal` is true.
+pub fn synthesize(targets: &[TruthTable], care: &[TruthTable], opts: Options) -> Result<Network> {
     if targets.is_empty() {
         return Err(Error::internal("synthesis called without targets"));
     }
+    if targets.len() != care.len() {
+        return Err(Error::internal(
+            "synthesis targets and care sets have different lengths",
+        ));
+    }
     let n = targets[0].vars();
-    for target in targets {
-        if target.vars() != n {
+    for (target, care) in targets.iter().zip(care.iter()) {
+        if target.vars() != n || care.vars() != n {
             return Err(Error::internal("target functions have different arity"));
         }
     }
@@ -191,18 +227,29 @@ pub fn synthesize(targets: &[TruthTable], opts: Options) -> Result<Network> {
         .collect();
     let compact_vars = u8::try_from(primary_indices.len()).unwrap_or(u8::MAX);
 
-    // Project every target onto the used variables.
+    // Project every target onto the used variables. The care mask must be
+    // existentially projected: a target row is legal when at least one original
+    // assignment that maps to it is legal (the target does not depend on the
+    // dropped variables by construction).
     let projected: Vec<TruthTable> = targets
         .iter()
         .map(|target| target.project(&primary_indices))
         .collect();
+    let projected_care: Vec<TruthTable> = care
+        .iter()
+        .map(|care| care.project_exists(&primary_indices))
+        .collect();
 
-    // Constant targets need no logic.
-    let all_constant = projected.iter().all(TruthTable::is_constant);
-    if all_constant {
-        let outputs = projected
+    // Targets that are constant on all care rows need no logic at all.
+    let constants: Vec<Option<bool>> = projected
+        .iter()
+        .zip(projected_care.iter())
+        .map(|(table, care)| table.constant_on_care(care))
+        .collect();
+    if constants.iter().all(Option::is_some) {
+        let outputs = constants
             .iter()
-            .map(|target| NetSignal::Constant(target.constant_value().unwrap_or(false)))
+            .map(|value| NetSignal::Constant(value.unwrap_or(false)))
             .collect();
         return Ok(Network {
             vars: 0,
@@ -219,13 +266,20 @@ pub fn synthesize(targets: &[TruthTable], opts: Options) -> Result<Network> {
     }
 
     let fallback_reason: Option<String> = if compact_vars <= MAX_EXACT_VARS {
-        let compact: Vec<u64> = projected.iter().map(compact_bits).collect();
+        let specs: Vec<TargetSpec> = projected
+            .iter()
+            .zip(projected_care.iter())
+            .map(|(target, care)| TargetSpec {
+                target: compact_bits(target),
+                care: compact_bits(care),
+            })
+            .collect();
         let all_mask = mask_for(compact_vars);
         let budget = opts.max_states.unwrap_or_else(|| opts.effort.max_states());
         let mut find_opts = opts;
         find_opts.max_cost = 300;
         let find_budget = (budget * 2).clamp(1_200, 30_000);
-        let upper = best_first_search(&compact, compact_vars, all_mask, find_opts, find_budget);
+        let upper = best_first_search(&specs, compact_vars, all_mask, find_opts, find_budget);
         match upper {
             Some(mut network) => {
                 let cap = network.cost.saturating_sub(2);
@@ -236,7 +290,7 @@ pub fn synthesize(targets: &[TruthTable], opts: Options) -> Result<Network> {
                 }
                 let mut exact_opts = opts;
                 exact_opts.max_cost = cap;
-                match exact_search(&compact, compact_vars, all_mask, exact_opts, budget) {
+                match exact_search(&specs, compact_vars, all_mask, exact_opts, budget) {
                     SearchOutcome::Found(minimal) => {
                         return Ok(Network {
                             vars: compact_vars,
@@ -271,7 +325,7 @@ pub fn synthesize(targets: &[TruthTable], opts: Options) -> Result<Network> {
                 }
             }
             None => {
-                let outcome = exact_search(&compact, compact_vars, all_mask, opts, budget);
+                let outcome = exact_search(&specs, compact_vars, all_mask, opts, budget);
                 match outcome {
                     SearchOutcome::Found(minimal) => {
                         return Ok(Network {
@@ -302,7 +356,15 @@ pub fn synthesize(targets: &[TruthTable], opts: Options) -> Result<Network> {
 
     let reason =
         fallback_reason.unwrap_or_else(|| String::from("the exact search was not applicable"));
-    let mut network = crate::structural::synthesize(&projected, &primary_indices)?;
+    // The structural mapper needs complete functions: fill every don't-care row
+    // with zero. Verification only inspects the care rows, so this arbitrary
+    // completion does not affect correctness.
+    let completed: Vec<TruthTable> = projected
+        .iter()
+        .zip(projected_care.iter())
+        .map(|(target, care)| target.and(care))
+        .collect();
+    let mut network = crate::structural::synthesize(&completed, &primary_indices)?;
     network.warnings.push(format!(
         "{reason}; the reported network is a verified structural heuristic (shared BDD mapped to static CMOS multiplexers) and is not proven minimal"
     ));
@@ -353,7 +415,7 @@ struct ProgramSet {
 }
 
 fn exact_search(
-    targets: &[u64],
+    specs: &[TargetSpec],
     n: u8,
     all_mask: u64,
     opts: Options,
@@ -384,20 +446,14 @@ fn exact_search(
     while state_index < searcher.buckets.len() {
         while let Some(state_id) = searcher.buckets[state_index].pop() {
             // Goal test before expanding the state.
-            if is_goal(
-                targets,
-                &base,
-                &searcher.arena[state_id as usize].funcs,
-                all_mask,
-            ) {
+            if is_goal(specs, &base, &searcher.arena[state_id as usize].funcs) {
                 let network = reconstruct(
                     &searcher.arena,
                     state_id,
                     &programs,
-                    targets,
+                    specs,
                     &base,
                     n,
-                    all_mask,
                     searcher.expanded,
                     searcher.candidates,
                 );
@@ -428,17 +484,17 @@ fn exact_search(
 /// the result is only an upper bound, but it is found fast and gives the exact
 /// search a tight cost ceiling.
 fn best_first_search(
-    targets: &[u64],
+    specs: &[TargetSpec],
     n: u8,
     all_mask: u64,
     opts: Options,
     max_states: u64,
 ) -> Option<Network> {
-    best_first_search_weighted(targets, n, all_mask, opts, max_states, 40)
+    best_first_search_weighted(specs, n, all_mask, opts, max_states, 40)
 }
 
 fn best_first_search_weighted(
-    targets: &[u64],
+    specs: &[TargetSpec],
     n: u8,
     all_mask: u64,
     opts: Options,
@@ -458,7 +514,7 @@ fn best_first_search_weighted(
     visited.insert(Vec::new(), 0);
     let mut heap = BinaryHeap::new();
     heap.push(HeapEntry {
-        priority: missing_count(targets, &base, &[], all_mask) as u64 * weight,
+        priority: missing_count(specs, &base, &[]) as u64 * weight,
         cost: 0,
         id: 0,
     });
@@ -469,10 +525,9 @@ fn best_first_search_weighted(
         let id = entry.id;
         {
             let funcs = arena[id as usize].funcs.clone();
-            if is_goal(targets, &base, &funcs, all_mask) {
-                let network = reconstruct(
-                    &arena, id, &programs, targets, &base, n, all_mask, expanded, candidates,
-                );
+            if is_goal(specs, &base, &funcs) {
+                let network =
+                    reconstruct(&arena, id, &programs, specs, &base, n, expanded, candidates);
                 return Some(network);
             }
             if expanded >= max_states {
@@ -525,7 +580,7 @@ fn best_first_search_weighted(
                     return;
                 }
                 let new_id = u32::try_from(arena_ref.len()).unwrap_or(u32::MAX);
-                let missing = missing_count(targets, &base, &new_funcs, all_mask);
+                let missing = missing_count(specs, &base, &new_funcs);
                 let priority = u64::from(new_cost) + u64::from(missing) * weight;
                 arena_ref.push(StateRec {
                     funcs: new_funcs,
@@ -554,18 +609,17 @@ fn best_first_search_weighted(
     None
 }
 
-fn missing_count(targets: &[u64], base: &[u64], funcs: &[u64], all_mask: u64) -> u32 {
+fn missing_count(specs: &[TargetSpec], base: &[u64], funcs: &[u64]) -> u32 {
     let mut missing = 0;
-    for &target in targets {
-        if target == 0 || target == all_mask {
+    for &spec in specs {
+        if spec.covered_by_signal(base)
+            || spec.covered_by_signal(funcs)
+            || spec.constant_false()
+            || spec.constant_true()
+        {
             continue;
         }
-        if base.binary_search(&target).is_ok() {
-            continue;
-        }
-        if funcs.binary_search(&target).is_err() {
-            missing += 1;
-        }
+        missing += 1;
     }
     missing
 }
@@ -736,10 +790,9 @@ fn reconstruct(
     arena: &[StateRec],
     goal: u32,
     programs: &ProgramSet,
-    targets: &[u64],
+    specs: &[TargetSpec],
     base: &[u64],
     n: u8,
-    all_mask: u64,
     expanded: u64,
     candidates: u64,
 ) -> Network {
@@ -788,13 +841,22 @@ fn reconstruct(
         signal_of.insert(*function, signal_id);
     }
 
-    let mut outputs = Vec::with_capacity(targets.len());
-    for target in targets {
-        if *target == 0 {
+    let mut outputs = Vec::with_capacity(specs.len());
+    for spec in specs {
+        // A constant driver is free, so prefer it when it satisfies the care set.
+        if spec.constant_false() {
             outputs.push(NetSignal::Constant(false));
-        } else if *target == all_mask {
+            continue;
+        }
+        if spec.constant_true() {
             outputs.push(NetSignal::Constant(true));
-        } else if let Some(&signal) = signal_of.get(target) {
+            continue;
+        }
+        let signal = signal_of
+            .iter()
+            .find(|(function, _)| spec.matches(**function))
+            .map(|(_, signal)| *signal);
+        if let Some(signal) = signal {
             outputs.push(NetSignal::Signal(signal));
         } else {
             // Should not happen: the goal guarantees coverage.
@@ -817,17 +879,16 @@ fn reconstruct(
     }
 }
 
-fn is_goal(targets: &[u64], base: &[u64], funcs: &[u64], all_mask: u64) -> bool {
-    for &target in targets {
-        if target == 0 || target == all_mask {
+fn is_goal(specs: &[TargetSpec], base: &[u64], funcs: &[u64]) -> bool {
+    for &spec in specs {
+        if spec.covered_by_signal(base)
+            || spec.covered_by_signal(funcs)
+            || spec.constant_false()
+            || spec.constant_true()
+        {
             continue;
         }
-        if base.binary_search(&target).is_ok() {
-            continue;
-        }
-        if funcs.binary_search(&target).is_err() {
-            return false;
-        }
+        return false;
     }
     true
 }
@@ -1034,11 +1095,15 @@ mod tests {
 
     fn network_cost(source: &str) -> Network {
         let targets = functions(source);
+        let care: Vec<TruthTable> = targets
+            .iter()
+            .map(|target| TruthTable::constant(target.vars(), true))
+            .collect();
         let opts = Options {
             effort: Effort::Balanced,
             ..Options::default()
         };
-        synthesize(&targets, opts).unwrap()
+        synthesize(&targets, &care, opts).unwrap()
     }
 
     #[test]

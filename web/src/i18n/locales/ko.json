@@ -45,7 +45,7 @@
   "header.themeLight": "밝게",
   "help.close": "닫기",
   "help.examples": "예제 메뉴를 열어 완성된 설계를 불러오세요.",
-  "help.inputHelp": "포트와 동작을 부울 방정식으로 기술하세요. 조합 논리 출력에는 '='를, 레지스터에는 next<up>, next<down>, next<up_flat>, next<down_flat>을 사용합니다.",
+  "help.inputHelp": "포트와 동작을 부울 방정식으로 기술하세요. 조합 논리 출력에는 '='를, 레지스터에는 next<rising>, next<falling>, latch<high>, latch<low>을 사용합니다.",
   "help.inputLanguage": "설계 언어",
   "help.model": "출력 모델",
   "help.modelHelp": "모든 결과는 정적 상보형 CMOS 네트리스트입니다. PMOS 풀업 네트워크, NMOS 풀다운 네트워크, 전원 네트와 접지 네트를 각각 하나씩, 그리고 모든 트랜지스터 단자를 포함합니다.",

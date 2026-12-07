@@ -247,6 +247,46 @@ impl TruthTable {
         result
     }
 
+    /// Existentially project the function onto a subset of variables, in the
+    /// given order. A row of the result is one when at least one original
+    /// assignment that maps to it has value one.
+    pub fn project_exists(&self, keep: &[usize]) -> Self {
+        let n = u8::try_from(keep.len()).unwrap_or(MAX_VARS);
+        let mut result = Self::new(n);
+        for row in 0..self.rows() {
+            if !self.get(row) {
+                continue;
+            }
+            let mut new_row = 0usize;
+            for (new_index, &old_index) in keep.iter().enumerate() {
+                if (row >> old_index) & 1 != 0 {
+                    new_row |= 1 << new_index;
+                }
+            }
+            result.set(new_row, true);
+        }
+        result
+    }
+
+    /// The constant value of the function on the rows selected by `care`, if
+    /// it has the same value on all of them.
+    #[must_use]
+    pub fn constant_on_care(&self, care: &Self) -> Option<bool> {
+        let mut value = None;
+        for row in 0..self.rows() {
+            if !care.get(row) {
+                continue;
+            }
+            let bit = self.get(row);
+            match value {
+                None => value = Some(bit),
+                Some(previous) if previous != bit => return None,
+                Some(_) => {}
+            }
+        }
+        value
+    }
+
     /// A hash of the function value, useful for deduplication.
     #[must_use]
     pub fn fingerprint(&self) -> u64 {

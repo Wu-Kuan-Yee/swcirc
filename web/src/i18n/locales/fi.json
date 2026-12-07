@@ -43,7 +43,7 @@
   "header.themeLight": "Vaalea",
   "help.close": "Sulje",
   "help.examples": "Avaa Esimerkit-valikko ladataksesi valmiin suunnittelun.",
-  "help.inputHelp": "Kuvaile portit ja toiminta Boolen yhtälöillä. Kombinaatiolähdöt käyttävät merkkiä '=', rekisterit käyttävät muotoja next<up>, next<down>, next<up_flat> tai next<down_flat>.",
+  "help.inputHelp": "Kuvaile portit ja toiminta Boolen yhtälöillä. Kombinaatiolähdöt käyttävät merkkiä '=', rekisterit käyttävät muotoja next<rising>, next<falling>, latch<high> tai latch<low>.",
   "help.inputLanguage": "Suunnittelukieli",
   "help.model": "Lähtömalli",
   "help.modelHelp": "Jokainen tulos on staattinen komplementaarinen CMOS-verkkoluettelo: PMOS-pull-up-verkko, NMOS-pull-down-verkko, yksi syöttö- ja yksi maaverkko sekä kaikki transistorin liittimet.",

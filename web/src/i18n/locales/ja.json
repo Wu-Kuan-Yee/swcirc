@@ -45,7 +45,7 @@
   "header.themeLight": "ライト",
   "help.close": "閉じる",
   "help.examples": "サンプルメニューを開いて、完成した設計を読み込みます。",
-  "help.inputHelp": "ポートと動作をブール方程式で記述します。組み合わせ回路の出力には「=」を、レジスタには next<up>、next<down>、next<up_flat>、next<down_flat> を使用します。",
+  "help.inputHelp": "ポートと動作をブール方程式で記述します。組み合わせ回路の出力には「=」を、レジスタには next<rising>、next<falling>、latch<high>、latch<low> を使用します。",
   "help.inputLanguage": "設計言語",
   "help.model": "出力モデル",
   "help.modelHelp": "すべての結果は静的相補型CMOSネットリストです。PMOSプルアップ回路網、NMOSプルダウン回路網、電源ネットとグラウンドネットを各1本、およびすべてのトランジスタ端子を含みます。",

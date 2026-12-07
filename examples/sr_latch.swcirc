@@ -1,0 +1,15 @@
+# Conflict-free gated SR latch.
+#
+# S and R are never asserted together, and the two state outputs are always
+# complementary; those assumptions turn the excluded rows into don't-cares, so
+# the synthesiser never has to build logic for the forbidden S=R=1 case.
+# The assertion checks the complementary-output property on every legal
+# input/state combination of the generated netlist.
+port: CLK, S, R, Q, QN;
+
+assume: ~(S & R);
+assume: Q ^ QN;
+assert: Q ^ QN;
+
+latch<high>(Q)  = S | (~R & Q);
+latch<high>(QN) = R | (~S & QN);

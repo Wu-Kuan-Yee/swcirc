@@ -132,6 +132,26 @@
   font-size: 1rem;
 }
 
+.constraint-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 2px 0 0;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+
+.constraint-key {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.constraint-line code {
+  color: var(--text);
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;

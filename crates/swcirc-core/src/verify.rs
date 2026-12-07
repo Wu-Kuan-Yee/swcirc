@@ -12,6 +12,7 @@ use alloc::string::String;
 use alloc::vec;
 use alloc::vec::Vec;
 
+use crate::ast::{Expr, Op};
 use crate::design::{Evaluated, TargetKind};
 use crate::netlist::{NetRole, Netlist, TransistorKind};
 
@@ -123,17 +124,30 @@ fn run_verification(evaluated: &Evaluated, netlist: &Netlist) -> Result<u32, Str
     let mut checks = 0u32;
 
     if n_states == 0 {
-        // Combinational design: compare every input assignment (or a sample).
-        let total = 1u64 << n_inputs.min(20);
+        // Combinational design: compare every legal input assignment, or a
+        // deterministic sample of them when there are many.
+        let total_rows = 1usize << n_inputs;
+        let legal: Vec<usize> = (0..total_rows)
+            .filter(|row| evaluated.targets[0].care.get(*row))
+            .collect();
+        if legal.is_empty() {
+            return Err(String::from(
+                "the assume constraints leave no legal input assignment",
+            ));
+        }
         let exhaustive = n_inputs <= 12;
-        let samples = if exhaustive { total } else { 2048 };
         let mut rng = Lcg::new(0x5eed_1234);
-        for sample in 0..samples {
-            let assignment = if exhaustive {
-                sample
-            } else {
-                rng.next_u64() & (total - 1)
-            };
+        let samples: Vec<usize> = if exhaustive {
+            legal.clone()
+        } else {
+            let mut sampled = Vec::with_capacity(2048);
+            for _ in 0..2048 {
+                let index = (rng.next_u64() as usize) % legal.len();
+                sampled.push(legal[index]);
+            }
+            sampled
+        };
+        for assignment in samples {
             let drivers: Vec<(u32, u8)> = design
                 .inputs
                 .iter()
@@ -145,7 +159,11 @@ fn run_verification(evaluated: &Evaluated, netlist: &Netlist) -> Result<u32, Str
                 .settle(&drivers, &[])
                 .map_err(|error| format!("switch-level simulation failed: {error}"))?;
             for target in &evaluated.targets {
-                let expected = target.table.get(assignment as usize);
+                let row = assignment;
+                if !target.care.get(row) {
+                    continue;
+                }
+                let expected = target.table.get(row);
                 let net = output_net(&target.net_name)?;
                 let actual = simulator.value(net)?;
                 checks += 1;
@@ -159,6 +177,16 @@ fn run_verification(evaluated: &Evaluated, netlist: &Netlist) -> Result<u32, Str
                     ));
                 }
             }
+            checks += check_assertions(
+                "combinational",
+                evaluated,
+                &simulator,
+                &input_nets,
+                &state_nets,
+                &output_net,
+                assignment as u64,
+                &[],
+            )?;
         }
         return Ok(checks);
     }
@@ -176,10 +204,10 @@ fn run_verification(evaluated: &Evaluated, netlist: &Netlist) -> Result<u32, Str
     let design_states = &design.states;
     let any_up_latch = design_states
         .iter()
-        .any(|state| state.edge == crate::ast::Edge::UpFlat);
+        .any(|state| state.edge == crate::ast::Edge::High);
     let any_down_latch = design_states
         .iter()
-        .any(|state| state.edge == crate::ast::Edge::DownFlat);
+        .any(|state| state.edge == crate::ast::Edge::Low);
     // Start in a clock phase where as many storage elements as possible are
     // opaque, so their initial values can be seeded.
     let mut clock_level: u8 = if any_down_latch && !any_up_latch {
@@ -196,8 +224,8 @@ fn run_verification(evaluated: &Evaluated, netlist: &Netlist) -> Result<u32, Str
         0
     };
     let transparent_at = |edge: crate::ast::Edge, level: u8| -> bool {
-        (edge == crate::ast::Edge::UpFlat && level == 1)
-            || (edge == crate::ast::Edge::DownFlat && level == 0)
+        (edge == crate::ast::Edge::High && level == 1)
+            || (edge == crate::ast::Edge::Low && level == 0)
     };
 
     for trial in 0..trials {
@@ -210,7 +238,15 @@ fn run_verification(evaluated: &Evaluated, netlist: &Netlist) -> Result<u32, Str
                 }
             })
             .collect();
-        let mut input_bits = rng.next_u64();
+        // Seed only states that the assume constraints leave reachable; states
+        // with no legal input assignment would violate the environment contract.
+        if !state_has_legal_input(evaluated, &expected_states) {
+            expected_states = legal_initial_states(evaluated, &mut rng).ok_or_else(|| {
+                String::from("the assume constraints exclude every state assignment")
+            })?;
+        }
+        let mut input_bits = legal_input_for_state(evaluated, &expected_states, &mut rng)
+            .ok_or_else(|| String::from("the assume constraints exclude every initial input"))?;
         simulator.reset();
         // Seed every state that is not transparent in the starting phase.
         let seeds: Vec<(u32, u8)> = state_nets
@@ -238,6 +274,7 @@ fn run_verification(evaluated: &Evaluated, netlist: &Netlist) -> Result<u32, Str
                 break;
             }
         }
+        check_assumption(evaluated, input_bits, &expected_states, "reset")?;
         let mut drivers =
             build_drivers(&design.inputs, &input_net, input_bits, clock, clock_level)?;
         simulator
@@ -247,6 +284,16 @@ fn run_verification(evaluated: &Evaluated, netlist: &Netlist) -> Result<u32, Str
             "reset",
             evaluated,
             &simulator,
+            &state_nets,
+            &output_net,
+            input_bits,
+            &expected_states,
+        )?;
+        checks += check_assertions(
+            "reset",
+            evaluated,
+            &simulator,
+            &input_nets,
             &state_nets,
             &output_net,
             input_bits,
@@ -269,7 +316,7 @@ fn run_verification(evaluated: &Evaluated, netlist: &Netlist) -> Result<u32, Str
                                 })?;
                     } else {
                         match (edge, clock_level) {
-                            (crate::ast::Edge::Up, 1) | (crate::ast::Edge::Down, 0) => {
+                            (crate::ast::Edge::Rising, 1) | (crate::ast::Edge::Falling, 0) => {
                                 next_states[state_index] = next_state(
                                     evaluated,
                                     state_index,
@@ -284,6 +331,7 @@ fn run_verification(evaluated: &Evaluated, netlist: &Netlist) -> Result<u32, Str
                     }
                 }
                 expected_states = next_states;
+                check_assumption(evaluated, input_bits, &expected_states, "clock")?;
                 drivers =
                     build_drivers(&design.inputs, &input_net, input_bits, clock, clock_level)?;
                 simulator.settle(&drivers, &[]).map_err(|error| {
@@ -298,9 +346,28 @@ fn run_verification(evaluated: &Evaluated, netlist: &Netlist) -> Result<u32, Str
                     input_bits,
                     &expected_states,
                 )?;
+                checks += check_assertions(
+                    "clock",
+                    evaluated,
+                    &simulator,
+                    &input_nets,
+                    &state_nets,
+                    &output_net,
+                    input_bits,
+                    &expected_states,
+                )?;
 
                 if clock_level == input_change_level {
-                    input_bits = rng.next_u64();
+                    input_bits = legal_input_for_state(evaluated, &expected_states, &mut rng)
+                        .ok_or_else(|| {
+                            format!(
+                                "assume constraints leave no legal input in state {}",
+                                expected_states
+                                    .iter()
+                                    .map(|&state| u8::from(state).to_string())
+                                    .collect::<String>()
+                            )
+                        })?;
                     for state_index in 0..n_states {
                         if transparent_at(design_states[state_index].edge, clock_level) {
                             expected_states[state_index] = latch_fixpoint(
@@ -314,6 +381,7 @@ fn run_verification(evaluated: &Evaluated, netlist: &Netlist) -> Result<u32, Str
                             })?;
                         }
                     }
+                    check_assumption(evaluated, input_bits, &expected_states, "inputs")?;
                     drivers =
                         build_drivers(&design.inputs, &input_net, input_bits, clock, clock_level)?;
                     simulator.settle(&drivers, &[]).map_err(|error| {
@@ -328,11 +396,102 @@ fn run_verification(evaluated: &Evaluated, netlist: &Netlist) -> Result<u32, Str
                         input_bits,
                         &expected_states,
                     )?;
+                    checks += check_assertions(
+                        "inputs",
+                        evaluated,
+                        &simulator,
+                        &input_nets,
+                        &state_nets,
+                        &output_net,
+                        input_bits,
+                        &expected_states,
+                    )?;
                 }
             }
         }
     }
     Ok(checks)
+}
+
+/// Care row corresponding to an input vector and a set of state values.
+fn care_row(evaluated: &Evaluated, input_bits: u64, states: &[bool]) -> usize {
+    assignment(evaluated, input_bits, states)
+}
+
+/// True when the assume constraints allow this (input, current state) pair.
+fn input_allowed(evaluated: &Evaluated, input_bits: u64, states: &[bool]) -> bool {
+    evaluated.targets[0]
+        .care
+        .get(care_row(evaluated, input_bits, states))
+}
+
+/// Pick a random input assignment that is legal for the given state values.
+fn legal_input_for_state(evaluated: &Evaluated, states: &[bool], rng: &mut Lcg) -> Option<u64> {
+    let n_inputs = evaluated.design.inputs.len();
+    let total = 1u64 << n_inputs;
+    for _ in 0..256 {
+        let candidate = rng.next_u64() & (total - 1);
+        if input_allowed(evaluated, candidate, states) {
+            return Some(candidate);
+        }
+    }
+    (0..total).find(|&candidate| input_allowed(evaluated, candidate, states))
+}
+
+/// True when at least one input assignment is legal for these state values.
+fn state_has_legal_input(evaluated: &Evaluated, states: &[bool]) -> bool {
+    let n_inputs = evaluated.design.inputs.len();
+    let total = 1u64 << n_inputs;
+    (0..total).any(|candidate| input_allowed(evaluated, candidate, states))
+}
+
+/// Fail when a reachable (input, current state) pair violates the assumptions.
+fn check_assumption(
+    evaluated: &Evaluated,
+    input_bits: u64,
+    states: &[bool],
+    phase: &str,
+) -> Result<(), String> {
+    if input_allowed(evaluated, input_bits, states) {
+        return Ok(());
+    }
+    let state_bits: String = states
+        .iter()
+        .map(|&state| u8::from(state).to_string())
+        .collect();
+    Err(format!(
+        "assume constraints violated: inputs={:09b}, state={state_bits} ({phase} phase)",
+        input_bits & 0x1ff
+    ))
+}
+
+/// Choose a state assignment that the assume constraints allow; deterministic
+/// for small state counts and randomised for large ones.
+fn legal_initial_states(evaluated: &Evaluated, rng: &mut Lcg) -> Option<Vec<bool>> {
+    let n_states = evaluated.design.states.len();
+    let count = 1usize << n_states;
+    let decode = |bits: usize| -> Vec<bool> {
+        (0..n_states)
+            .map(|index| (bits >> index) & 1 != 0)
+            .collect()
+    };
+    if n_states <= 12 {
+        for bits in 0..count {
+            let states = decode(bits);
+            if state_has_legal_input(evaluated, &states) {
+                return Some(states);
+            }
+        }
+        return None;
+    }
+    for _ in 0..256 {
+        let bits = (rng.next_u64() as usize) & (count - 1);
+        let states = decode(bits);
+        if state_has_legal_input(evaluated, &states) {
+            return Some(states);
+        }
+    }
+    None
 }
 
 fn build_drivers(
@@ -427,9 +586,11 @@ fn check_state_and_outputs(
     }
     for target in &evaluated.targets {
         if let TargetKind::CombinationalOutput(_) = target.kind {
-            let expected = target
-                .table
-                .get(assignment(evaluated, input_bits, expected_states));
+            let row = assignment(evaluated, input_bits, expected_states);
+            if !target.care.get(row) {
+                continue;
+            }
+            let expected = target.table.get(row);
             let net = output_net(&target.net_name)?;
             let actual = simulator.value(net)?;
             checks += 1;
@@ -443,6 +604,95 @@ fn check_state_and_outputs(
         }
     }
     Ok(checks)
+}
+
+/// Evaluate every `assert:` property against the settled netlist values.
+#[allow(clippy::too_many_arguments)]
+fn check_assertions(
+    phase: &str,
+    evaluated: &Evaluated,
+    simulator: &Simulator<'_>,
+    input_nets: &[(String, u32)],
+    state_nets: &[u32],
+    output_net: &impl Fn(&str) -> Result<u32, String>,
+    input_bits: u64,
+    expected_states: &[bool],
+) -> Result<u32, String> {
+    if evaluated.design.asserts.is_empty() {
+        return Ok(0);
+    }
+    let mut values: alloc::collections::BTreeMap<String, bool> =
+        alloc::collections::BTreeMap::new();
+    for (index, (name, _net)) in input_nets.iter().enumerate() {
+        values.insert(name.clone(), (input_bits >> index) & 1 != 0);
+    }
+    for (index, &net) in state_nets.iter().enumerate() {
+        let actual = simulator.value(net)?;
+        values.insert(evaluated.design.states[index].name.clone(), actual != 0);
+    }
+    for output in &evaluated.design.outputs {
+        if let crate::design::OutputClass::Combinational = output.class {
+            let net = output_net(&output.name)?;
+            let actual = simulator.value(net)?;
+            values.insert(output.name.clone(), actual != 0);
+        }
+    }
+    let mut checks = 0u32;
+    for expression in &evaluated.design.asserts {
+        checks += 1;
+        let holds = eval_expression(expression, &values)
+            .map_err(|error| format!("cannot evaluate assert '{expression}': {error}"))?;
+        if !holds {
+            let states: String = expected_states
+                .iter()
+                .map(|&state| u8::from(state).to_string())
+                .collect();
+            return Err(format!(
+                "assertion '{expression}' failed ({phase} phase, inputs={:09b}, states={states})",
+                input_bits & 0x1ff
+            ));
+        }
+    }
+    Ok(checks)
+}
+
+/// Evaluate a constraint expression over a set of port values.
+fn eval_expression(
+    expression: &Expr,
+    values: &alloc::collections::BTreeMap<String, bool>,
+) -> Result<bool, String> {
+    match expression {
+        Expr::Const(value) => Ok(*value),
+        Expr::Var(name) => values
+            .get(name)
+            .copied()
+            .ok_or_else(|| format!("no value for '{name}'")),
+        Expr::Call(op, args) => {
+            let mut arguments = Vec::with_capacity(args.len());
+            for arg in args {
+                arguments.push(eval_expression(arg, values)?);
+            }
+            Ok(match op {
+                Op::Not => !arguments[0],
+                Op::Buf => arguments[0],
+                Op::And => arguments.iter().all(|&value| value),
+                Op::Or => arguments.iter().any(|&value| value),
+                Op::Nand => !arguments.iter().all(|&value| value),
+                Op::Nor => !arguments.iter().any(|&value| value),
+                Op::Xor => arguments.iter().filter(|&&value| value).count() % 2 == 1,
+                Op::Xnor => arguments.iter().filter(|&&value| value).count() % 2 == 0,
+                Op::Mux => {
+                    if arguments[0] {
+                        arguments[1]
+                    } else {
+                        arguments[2]
+                    }
+                }
+                Op::OneHot => arguments.iter().filter(|&&value| value).count() == 1,
+                Op::OneHot0 => arguments.iter().filter(|&&value| value).count() <= 1,
+            })
+        }
+    }
 }
 
 /// Deterministic pseudo-random generator used for input sampling.

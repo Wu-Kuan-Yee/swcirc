@@ -43,7 +43,7 @@
   "header.themeLight": "Claro",
   "help.close": "Fechar",
   "help.examples": "Abra o menu Exemplos para carregar um projeto completo.",
-  "help.inputHelp": "Descreva as portas e o comportamento com equações booleanas. As saídas combinacionais usam '=', os registos usam next<up>, next<down>, next<up_flat> ou next<down_flat>.",
+  "help.inputHelp": "Descreva as portas e o comportamento com equações booleanas. As saídas combinacionais usam '=', os registos usam next<rising>, next<falling>, latch<high> ou latch<low>.",
   "help.inputLanguage": "Linguagem de projeto",
   "help.model": "Modelo de saída",
   "help.modelHelp": "Cada resultado é uma netlist CMOS complementar estática: rede de pull-up PMOS, rede de pull-down NMOS, uma rede de alimentação e uma de massa, além de todos os terminais dos transístores.",

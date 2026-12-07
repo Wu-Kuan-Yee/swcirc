@@ -739,12 +739,12 @@ impl<'a> NetlistBuilder<'a> {
                 self.name_internal_net(qm, &format!("qm_{}", state.name));
                 let s = self.new_internal_net();
                 self.name_internal_net(s, &format!("s_{}", state.name));
-                let master_sense = if edge == crate::ast::Edge::Up {
+                let master_sense = if edge == crate::ast::Edge::Rising {
                     TgSense::Low
                 } else {
                     TgSense::High
                 };
-                let slave_sense = if edge == crate::ast::Edge::Up {
+                let slave_sense = if edge == crate::ast::Edge::Rising {
                     TgSense::High
                 } else {
                     TgSense::Low
@@ -758,7 +758,7 @@ impl<'a> NetlistBuilder<'a> {
                 let id = self.next_ff_id();
                 self.primitives.push(Primitive::Dff {
                     id,
-                    edge: if edge == crate::ast::Edge::Up {
+                    edge: if edge == crate::ast::Edge::Rising {
                         DffEdge::Rising
                     } else {
                         DffEdge::Falling
@@ -778,7 +778,7 @@ impl<'a> NetlistBuilder<'a> {
             } else {
                 let m = self.new_internal_net();
                 self.name_internal_net(m, &format!("m_{}", state.name));
-                let sense = if edge == crate::ast::Edge::UpFlat {
+                let sense = if edge == crate::ast::Edge::High {
                     TgSense::High
                 } else {
                     TgSense::Low
@@ -789,7 +789,7 @@ impl<'a> NetlistBuilder<'a> {
                 let id = self.next_latch_id();
                 self.primitives.push(Primitive::Latch {
                     id,
-                    phase: if edge == crate::ast::Edge::UpFlat {
+                    phase: if edge == crate::ast::Edge::High {
                         LatchPhase::High
                     } else {
                         LatchPhase::Low

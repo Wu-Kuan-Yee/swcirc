@@ -43,7 +43,7 @@
   "header.themeLight": "Lyst",
   "help.close": "Luk",
   "help.examples": "Åbn menuen Eksempler for at indlæse et komplet design.",
-  "help.inputHelp": "Beskriv porte og adfærd med boolske ligninger. Kombinatoriske udgange bruger '=', registre bruger next<up>, next<down>, next<up_flat> eller next<down_flat>.",
+  "help.inputHelp": "Beskriv porte og adfærd med boolske ligninger. Kombinatoriske udgange bruger '=', registre bruger next<rising>, next<falling>, latch<high> eller latch<low>.",
   "help.inputLanguage": "Designsprog",
   "help.model": "Outputmodel",
   "help.modelHelp": "Hvert resultat er en statisk komplementær CMOS-netliste: PMOS pull-up-netværk, NMOS pull-down-netværk, ét forsynings- og ét jordnet samt alle transistorterminaler.",

@@ -43,7 +43,7 @@
   "header.themeLight": "Luminos",
   "help.close": "Închide",
   "help.examples": "Deschide meniul Exemple pentru a încărca un proiect complet.",
-  "help.inputHelp": "Descrie porturile și comportamentul cu ecuații booleene. Ieșirile combinaționale folosesc '=', iar registrele folosesc next<up>, next<down>, next<up_flat> sau next<down_flat>.",
+  "help.inputHelp": "Descrie porturile și comportamentul cu ecuații booleene. Ieșirile combinaționale folosesc '=', iar registrele folosesc next<rising>, next<falling>, latch<high> sau latch<low>.",
   "help.inputLanguage": "Limbaj de proiectare",
   "help.model": "Model de ieșire",
   "help.modelHelp": "Fiecare rezultat este un netlist CMOS complementar static: rețea pull-up PMOS, rețea pull-down NMOS, o rețea de alimentare și una de masă, plus toate terminalele tranzistoarelor.",

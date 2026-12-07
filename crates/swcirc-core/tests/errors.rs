@@ -38,13 +38,13 @@ fn combinational_cycles_are_rejected() {
 
 #[test]
 fn clock_cannot_be_data() {
-    let error = error("port: CLK, Q;\nnext<up>(Q) = CLK;\n");
+    let error = error("port: CLK, Q;\nnext<rising>(Q) = CLK;\n");
     assert!(error.message.contains("clock"));
 }
 
 #[test]
 fn next_target_must_be_a_port() {
-    let error = error("port: T, Q;\nnext<up>(R) = T;\n");
+    let error = error("port: T, Q;\nnext<rising>(R) = T;\n");
     assert!(error.message.contains("declared port"));
 }
 
@@ -82,9 +82,9 @@ fn undefined_local_is_rejected() {
 fn latch_designs_have_complemented_data_path() {
     // A latch stores the inverse of its data input; the netlist builder must
     // hide that detail behind the level-sensitive primitive.
-    let evaluated = compile("port: CLK, D, Q;\nnext<up_flat>(Q) = D;\n").unwrap();
+    let evaluated = compile("port: CLK, D, Q;\nlatch<high>(Q) = D;\n").unwrap();
     let circuit = swcirc_core::run::synthesize_design(
-        "port: CLK, D, Q;\nnext<up_flat>(Q) = D;\n",
+        "port: CLK, D, Q;\nlatch<high>(Q) = D;\n",
         &swcirc_core::run::Options::default(),
     )
     .unwrap();

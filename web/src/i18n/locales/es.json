@@ -43,7 +43,7 @@
   "header.themeLight": "Claro",
   "help.close": "Cerrar",
   "help.examples": "Abra el menú Ejemplos para cargar un diseño completo.",
-  "help.inputHelp": "Describa los puertos y el comportamiento con ecuaciones booleanas. Las salidas combinacionales usan '=', los registros usan next<up>, next<down>, next<up_flat> o next<down_flat>.",
+  "help.inputHelp": "Describa los puertos y el comportamiento con ecuaciones booleanas. Las salidas combinacionales usan '=', los registros usan next<rising>, next<falling>, latch<high> o latch<low>.",
   "help.inputLanguage": "Lenguaje de diseño",
   "help.model": "Modelo de salida",
   "help.modelHelp": "Cada resultado es una lista de conexiones CMOS complementaria estática: red pull-up de PMOS, red pull-down de NMOS, una alimentación y una masa, además de todos los terminales de transistor.",

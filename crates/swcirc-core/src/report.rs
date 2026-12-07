@@ -51,15 +51,7 @@ fn build_json(circuit: &Circuit, elapsed_ms: f64) -> Json {
         .map(|state| {
             Json::object(vec![
                 ("name", Json::string(state.name.clone())),
-                (
-                    "trigger",
-                    Json::string(match state.edge {
-                        crate::ast::Edge::Up => "rising",
-                        crate::ast::Edge::Down => "falling",
-                        crate::ast::Edge::UpFlat => "high",
-                        crate::ast::Edge::DownFlat => "low",
-                    }),
-                ),
+                ("trigger", Json::string(state.edge.name())),
             ])
         })
         .collect();
@@ -93,6 +85,26 @@ fn build_json(circuit: &Circuit, elapsed_ms: f64) -> Json {
                 .map_or(Json::Null, |clock| Json::string(clock.clone())),
         ),
         ("states", Json::array(states)),
+        (
+            "assume",
+            Json::array(
+                design
+                    .assumes
+                    .iter()
+                    .map(|expr| Json::string(format!("{expr}")))
+                    .collect(),
+            ),
+        ),
+        (
+            "assert",
+            Json::array(
+                design
+                    .asserts
+                    .iter()
+                    .map(|expr| Json::string(format!("{expr}")))
+                    .collect(),
+            ),
+        ),
     ]);
 
     let stats_json = Json::object(vec![
@@ -383,6 +395,12 @@ fn build_text(circuit: &Circuit) -> String {
         .map(|output| output.name.clone())
         .collect();
     out.push_str(&format!("outputs: {}\n", outputs.join(" ")));
+    for expression in &design.assumes {
+        out.push_str(&format!("assume:  {expression}\n"));
+    }
+    for expression in &design.asserts {
+        out.push_str(&format!("assert:  {expression}\n"));
+    }
     out.push_str(&format!(
         "transistors: {} ({} PMOS, {} NMOS), {} gates\n",
         netlist.transistors.len(),

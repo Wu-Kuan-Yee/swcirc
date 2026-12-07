@@ -45,7 +45,7 @@
   "header.themeLight": "Sáng",
   "help.close": "Đóng",
   "help.examples": "Mở menu ví dụ để tải một thiết kế hoàn chỉnh.",
-  "help.inputHelp": "Mô tả các cổng và hoạt động bằng phương trình Boolean. Đầu ra tổ hợp dùng '=', thanh ghi dùng next<up>, next<down>, next<up_flat> hoặc next<down_flat>.",
+  "help.inputHelp": "Mô tả các cổng và hoạt động bằng phương trình Boolean. Đầu ra tổ hợp dùng '=', thanh ghi dùng next<rising>, next<falling>, latch<high> hoặc latch<low>.",
   "help.inputLanguage": "Ngôn ngữ thiết kế",
   "help.model": "Mô hình đầu ra",
   "help.modelHelp": "Mọi kết quả đều là netlist CMOS bù tĩnh: mạng kéo lên PMOS, mạng kéo xuống NMOS, một mạng nguồn và một mạng nối đất, cùng tất cả các cực của transistor.",

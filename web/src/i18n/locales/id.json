@@ -45,7 +45,7 @@
   "header.themeLight": "Terang",
   "help.close": "Tutup",
   "help.examples": "Buka menu contoh untuk memuat desain lengkap.",
-  "help.inputHelp": "Jelaskan port dan perilaku dengan persamaan Boolean. Keluaran kombinasional menggunakan '=', register menggunakan next<up>, next<down>, next<up_flat>, atau next<down_flat>.",
+  "help.inputHelp": "Jelaskan port dan perilaku dengan persamaan Boolean. Keluaran kombinasional menggunakan '=', register menggunakan next<rising>, next<falling>, latch<high>, atau latch<low>.",
   "help.inputLanguage": "Bahasa desain",
   "help.model": "Model keluaran",
   "help.modelHelp": "Setiap hasil adalah netlist CMOS komplementer statis: jaringan pull-up PMOS, jaringan pull-down NMOS, satu net catu daya dan satu net ground, serta setiap terminal transistor.",

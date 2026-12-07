@@ -21,8 +21,12 @@ S = (X1 ^ X2) ^ CL;
 C = (X1 & X2) | (CL & (X1 ^ X2));
 
 # Registers and latches
-next<up>(Q) = ~Q;
-next<down_flat>(Q) = D;`;
+next<rising>(Q) = ~Q;
+latch<low>(Q) = D;
+
+# Environment assumptions and circuit assertions
+assume: ~(S & R);
+assert: Q ^ QN;`;
 
 function closeIcon(): SVGSVGElement {
   return svgEl(

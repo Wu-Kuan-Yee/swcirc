@@ -43,7 +43,7 @@
   "header.themeLight": "Jasny",
   "help.close": "Zamknij",
   "help.examples": "Otwórz menu Przykłady, aby wczytać kompletny projekt.",
-  "help.inputHelp": "Opisz porty i działanie za pomocą równań boolowskich. Wyjścia kombinacyjne używają '=', a rejestry używają next<up>, next<down>, next<up_flat> lub next<down_flat>.",
+  "help.inputHelp": "Opisz porty i działanie za pomocą równań boolowskich. Wyjścia kombinacyjne używają '=', a rejestry używają next<rising>, next<falling>, latch<high> lub latch<low>.",
   "help.inputLanguage": "Język projektowania",
   "help.model": "Model wyjściowy",
   "help.modelHelp": "Każdy wynik to statyczna komplementarna netlista CMOS: sieć podciągająca PMOS, sieć ściągająca NMOS, jedna sieć zasilania i jedna sieć masy oraz wszystkie końcówki tranzystorów.",

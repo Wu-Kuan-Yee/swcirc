@@ -43,7 +43,7 @@
   "header.themeLight": "Hela",
   "help.close": "Fermi",
   "help.examples": "Malfermu la menuon Ekzemploj por ŝargi kompletan dezajnon.",
-  "help.inputHelp": "Priskribu portojn kaj konduton per buleaj ekvacioj. Kombinaj eligoj uzas '=', registriloj uzas next<up>, next<down>, next<up_flat> aŭ next<down_flat>.",
+  "help.inputHelp": "Priskribu portojn kaj konduton per buleaj ekvacioj. Kombinaj eligoj uzas '=', registriloj uzas next<rising>, next<falling>, latch<high> aŭ latch<low>.",
   "help.inputLanguage": "Dezajna lingvo",
   "help.model": "Eliga modelo",
   "help.modelHelp": "Ĉiu rezulto estas statika komplementa CMOS-retlisto: PMOS-suprentira reto, NMOS-malsuprentira reto, unu nutra kaj unu grunda reto, plus ĉiuj transistoraj terminaloj.",

@@ -57,6 +57,10 @@ pub struct Design {
     pub combinational: BTreeMap<String, Expr>,
     /// Local helper definitions (the left-hand sides that are not ports).
     pub locals: BTreeMap<String, Expr>,
+    /// Environment assumptions (`assume:` statements), combined with AND.
+    pub assumes: Vec<Expr>,
+    /// Properties the circuit must satisfy (`assert:` statements).
+    pub asserts: Vec<Expr>,
     /// Non-fatal issues found while resolving the design.
     pub warnings: Vec<String>,
 }
@@ -102,6 +106,9 @@ pub struct Target {
     pub name: String,
     /// The function itself over `n_vars` variables (inputs then states).
     pub table: TruthTable,
+    /// Rows of the function that the environment can actually present. Rows
+    /// where this table is zero are don't-cares: any value is acceptable.
+    pub care: TruthTable,
     /// What this target is used for.
     pub kind: TargetKind,
     /// Name of the port whose net this target drives (the state output name
@@ -182,14 +189,18 @@ pub fn resolve(program: &Program) -> Result<Design> {
                 }
                 combinational.insert(name.clone(), expr.clone());
             }
-            Statement::Next { edge, name, expr } => {
+            Statement::StateUpdate {
+                trigger,
+                name,
+                expr,
+            } => {
                 if !assigned.insert(name.clone()) {
                     return Err(Error::new(
                         crate::error::ErrorKind::Parse,
                         format!("'{name}' is assigned more than once"),
                     ));
                 }
-                next.insert(name.clone(), (*edge, expr.clone()));
+                next.insert(name.clone(), (*trigger, expr.clone()));
             }
         }
     }
@@ -291,6 +302,69 @@ pub fn resolve(program: &Program) -> Result<Design> {
         }
     }
 
+    // Constraint expressions may only refer to ports, never to locals or the
+    // clock: assumptions describe the environment, assertions describe the
+    // observable circuit values.
+    let input_set: BTreeSet<&String> = inputs.iter().collect();
+    let state_set: BTreeSet<&String> = states.iter().map(|state| &state.name).collect();
+    let combinational_set: BTreeSet<&String> = outputs
+        .iter()
+        .filter(|output| output.class == OutputClass::Combinational)
+        .map(|output| &output.name)
+        .collect();
+    let mut read_names = BTreeSet::<String>::new();
+    let mut assumptions = Vec::new();
+    for expr in &program.assumes {
+        let mut names = BTreeSet::new();
+        collect_names(expr, &mut names);
+        for name in &names {
+            if let Some(clock_name) = &clock {
+                if name == clock_name {
+                    return Err(Error::new(
+                        crate::error::ErrorKind::Parse,
+                        format!("clock '{clock_name}' cannot be used in an assume constraint"),
+                    ));
+                }
+            }
+            if !input_set.contains(name) && !state_set.contains(name) {
+                return Err(Error::new(
+                    crate::error::ErrorKind::Parse,
+                    format!(
+                        "assume constraint may only reference inputs and state outputs; '{name}' is neither"
+                    ),
+                ));
+            }
+        }
+        read_names.extend(names);
+        assumptions.push(expr.clone());
+    }
+    let mut assertions = Vec::new();
+    for expr in &program.asserts {
+        let mut names = BTreeSet::new();
+        collect_names(expr, &mut names);
+        for name in &names {
+            if let Some(clock_name) = &clock {
+                if name == clock_name {
+                    return Err(Error::new(
+                        crate::error::ErrorKind::Parse,
+                        format!("clock '{clock_name}' cannot be used in an assert constraint"),
+                    ));
+                }
+            }
+            if !input_set.contains(name)
+                && !state_set.contains(name)
+                && !combinational_set.contains(name)
+            {
+                return Err(Error::new(
+                    crate::error::ErrorKind::Parse,
+                    format!("assert constraint may only reference ports; '{name}' is not a port"),
+                ));
+            }
+        }
+        read_names.extend(names);
+        assertions.push(expr.clone());
+    }
+
     // Every referenced name must resolve to an input, a state, a local or a
     // combinational output.
     let mut defs = locals.clone();
@@ -301,13 +375,10 @@ pub fn resolve(program: &Program) -> Result<Design> {
             }
         }
     }
-    let input_set: BTreeSet<&String> = inputs.iter().collect();
-    let state_set: BTreeSet<&String> = states.iter().map(|state| &state.name).collect();
     let all_exprs: Vec<&Expr> = defs
         .values()
         .chain(states.iter().map(|state| &state.expr))
         .collect();
-    let mut read_names = BTreeSet::new();
     for expr in &all_exprs {
         collect_names(expr, &mut read_names);
     }
@@ -354,6 +425,54 @@ pub fn resolve(program: &Program) -> Result<Design> {
 
     // Warnings for unused inputs and locals.
     let mut warnings = Vec::new();
+
+    // Input-only assertions can be decided immediately; output-dependent ones
+    // are checked by the switch-level verifier after synthesis.
+    let n_inputs = inputs.len();
+    let n_inputs_u8 = u8::try_from(n_inputs).unwrap_or(MAX_VARS);
+    let input_index: BTreeMap<String, u8> = inputs
+        .iter()
+        .enumerate()
+        .map(|(index, name)| (name.clone(), u8::try_from(index).unwrap_or(MAX_VARS)))
+        .collect();
+    for expression in &assertions {
+        let mut names = BTreeSet::new();
+        collect_names(expression, &mut names);
+        if names.iter().all(|name| input_set.contains(name)) {
+            let table = eval_over_names(expression, &input_index, n_inputs_u8)?;
+            match table.constant_value() {
+                Some(false) => {
+                    return Err(Error::new(
+                        crate::error::ErrorKind::Parse,
+                        format!("assertion '{expression}' is false for every input assignment"),
+                    ));
+                }
+                Some(true) => warnings.push(format!(
+                    "assertion '{expression}' is always true and has no effect"
+                )),
+                None => {}
+            }
+        }
+    }
+    if !assumptions.is_empty() {
+        let mut all_variables = input_index.clone();
+        for (index, state) in states.iter().enumerate() {
+            all_variables.insert(
+                state.name.clone(),
+                u8::try_from(inputs.len() + index).unwrap_or(MAX_VARS),
+            );
+        }
+        let n_all = u8::try_from(inputs.len() + states.len()).unwrap_or(MAX_VARS);
+        let mut care = TruthTable::constant(n_all, true);
+        for expression in &assumptions {
+            care = care.and(&eval_over_names(expression, &all_variables, n_all)?);
+        }
+        if u64::from(care.count_ones()) == 1u64 << n_all {
+            warnings.push(String::from(
+                "assume constraints do not exclude any input/state assignment",
+            ));
+        }
+    }
     for input in &inputs {
         if !read_names.contains(input) {
             warnings.push(format!("input '{input}' is never used"));
@@ -376,6 +495,8 @@ pub fn resolve(program: &Program) -> Result<Design> {
         clock,
         combinational,
         locals,
+        assumes: assumptions,
+        asserts: assertions,
         warnings,
     })
 }
@@ -454,6 +575,34 @@ pub fn evaluate(design: &Design) -> Result<Evaluated> {
         state_set,
     };
 
+    // Care set: every (input, current state) assignment allowed by the
+    // assume constraints. Rows outside this set are don't-cares for the
+    // functions that synthesis builds, and verification never visits them.
+    let mut variable_index = BTreeMap::<String, u8>::new();
+    for (index, name) in design.inputs.iter().enumerate() {
+        variable_index.insert(name.clone(), u8::try_from(index).unwrap_or(MAX_VARS));
+    }
+    for (index, state) in design.states.iter().enumerate() {
+        variable_index.insert(
+            state.name.clone(),
+            u8::try_from(design.inputs.len() + index).unwrap_or(MAX_VARS),
+        );
+    }
+    let mut care = TruthTable::constant(n, true);
+    for expr in &design.assumes {
+        let table = eval_over_names(expr, &variable_index, n)?;
+        care = care.and(&table);
+    }
+    let care_total = care.count_ones();
+    if !design.assumes.is_empty() && care_total == 0 {
+        return Err(Error::new(
+            crate::error::ErrorKind::Parse,
+            "the assume constraints exclude every input/state assignment; at least one must be legal",
+        ));
+    }
+    let total_assignments = 1u64 << n_total;
+    let excluded = total_assignments - u64::from(care_total);
+
     let mut targets = Vec::new();
     for output in &design.outputs {
         match output.class {
@@ -467,6 +616,7 @@ pub fn evaluate(design: &Design) -> Result<Evaluated> {
                     name: output.name.clone(),
                     net_name: output.name.clone(),
                     table,
+                    care: care.clone(),
                     kind: TargetKind::CombinationalOutput(targets.len()),
                 });
             }
@@ -480,6 +630,7 @@ pub fn evaluate(design: &Design) -> Result<Evaluated> {
                     name: format!("{}+", state.name),
                     net_name: state.name.clone(),
                     table,
+                    care: care.clone(),
                     kind: TargetKind::NextState(index),
                 });
             }
@@ -492,11 +643,16 @@ pub fn evaluate(design: &Design) -> Result<Evaluated> {
     }
 
     let mut warnings = design.warnings.clone();
+    if !design.assumes.is_empty() && excluded > 0 {
+        warnings.push(format!(
+            "assume constraints exclude {excluded} of {total_assignments} input/state assignments (they become don't-cares)"
+        ));
+    }
     for target in &targets {
-        if let Some(value) = target.table.constant_value() {
+        if let Some(value) = target.table.constant_on_care(&target.care) {
             if let TargetKind::CombinationalOutput(_) = target.kind {
                 warnings.push(format!(
-                    "combinational output '{}' is constant {}; its net is tied to {}",
+                    "combinational output '{}' is constant {} for every legal input/state assignment; its net is tied to {}",
                     target.net_name,
                     u8::from(value),
                     if value { "VDD" } else { "GND" }
@@ -512,6 +668,69 @@ pub fn evaluate(design: &Design) -> Result<Evaluated> {
         used_vars,
         var_names: design.variable_names(),
     })
+}
+
+/// Apply a Boolean operation to already-evaluated truth tables.
+fn apply(op: Op, tables: &[TruthTable]) -> TruthTable {
+    match op {
+        Op::Not => tables[0].not(),
+        Op::Buf => tables[0].clone(),
+        Op::And => TruthTable::and_all(tables),
+        Op::Or => TruthTable::or_all(tables),
+        Op::Nand => TruthTable::and_all(tables).not(),
+        Op::Nor => TruthTable::or_all(tables).not(),
+        Op::Xor => TruthTable::xor_all(tables),
+        Op::Xnor => TruthTable::xor_all(tables).not(),
+        Op::Mux => {
+            let (sel, high, low) = (&tables[0], &tables[1], &tables[2]);
+            sel.and(high).or(&sel.not().and(low))
+        }
+        Op::OneHot => {
+            let mut result = TruthTable::constant(tables[0].vars(), false);
+            for (index, table) in tables.iter().enumerate() {
+                let mut term = table.clone();
+                for (other_index, other) in tables.iter().enumerate() {
+                    if other_index != index {
+                        term = term.and(&other.not());
+                    }
+                }
+                result = result.or(&term);
+            }
+            result
+        }
+        Op::OneHot0 => {
+            let mut at_most_one = TruthTable::constant(tables[0].vars(), true);
+            for (left_index, left) in tables.iter().enumerate() {
+                for right in &tables[left_index + 1..] {
+                    at_most_one = at_most_one.and(&left.and(right).not());
+                }
+            }
+            at_most_one
+        }
+    }
+}
+
+/// Evaluate a constraint expression over a fixed set of variable names.
+fn eval_over_names(expr: &Expr, variables: &BTreeMap<String, u8>, n: u8) -> Result<TruthTable> {
+    match expr {
+        Expr::Const(value) => Ok(TruthTable::constant(n, *value)),
+        Expr::Var(name) => variables.get(name).map_or_else(
+            || {
+                Err(Error::new(
+                    crate::error::ErrorKind::Parse,
+                    format!("unknown input '{name}' in constraint"),
+                ))
+            },
+            |index| Ok(TruthTable::var(n, *index)),
+        ),
+        Expr::Call(op, args) => {
+            let mut tables = Vec::with_capacity(args.len());
+            for arg in args {
+                tables.push(eval_over_names(arg, variables, n)?);
+            }
+            Ok(apply(*op, &tables))
+        }
+    }
 }
 
 struct Evaluator<'a> {
@@ -587,23 +806,6 @@ impl Evaluator<'_> {
     }
 }
 
-fn apply(op: Op, tables: &[TruthTable]) -> TruthTable {
-    match op {
-        Op::Not => tables[0].not(),
-        Op::Buf => tables[0].clone(),
-        Op::And => TruthTable::and_all(tables),
-        Op::Or => TruthTable::or_all(tables),
-        Op::Nand => TruthTable::and_all(tables).not(),
-        Op::Nor => TruthTable::or_all(tables).not(),
-        Op::Xor => TruthTable::xor_all(tables),
-        Op::Xnor => TruthTable::xor_all(tables).not(),
-        Op::Mux => {
-            let (sel, high, low) = (&tables[0], &tables[1], &tables[2]);
-            sel.and(high).or(&sel.not().and(low))
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -657,7 +859,7 @@ mod tests {
 
     #[test]
     fn sequential_design_gets_implicit_clock() {
-        let evaluated = eval("port: T, Q;\nnext<up>(Q) = xor(T, Q);\n");
+        let evaluated = eval("port: T, Q;\nnext<rising>(Q) = xor(T, Q);\n");
         assert_eq!(evaluated.design.clock.as_deref(), Some("CLK"));
         assert_eq!(evaluated.design.states.len(), 1);
         assert_eq!(evaluated.n_vars, 2);
@@ -670,7 +872,7 @@ mod tests {
 
     #[test]
     fn clock_may_be_declared() {
-        let evaluated = eval("port: T, Q;\nclock: CK;\nnext<down>(Q) = xor(T, Q);\n");
+        let evaluated = eval("port: T, Q;\nclock: CK;\nnext<falling>(Q) = xor(T, Q);\n");
         assert_eq!(evaluated.design.clock.as_deref(), Some("CK"));
     }
 
@@ -694,7 +896,7 @@ mod tests {
 
     #[test]
     fn rejects_clock_in_logic() {
-        let error = compile("port: CLK, Q;\nnext<up>(Q) = CLK;\n").unwrap_err();
+        let error = compile("port: CLK, Q;\nnext<rising>(Q) = CLK;\n").unwrap_err();
         assert!(error.message.contains("clock"));
     }
 

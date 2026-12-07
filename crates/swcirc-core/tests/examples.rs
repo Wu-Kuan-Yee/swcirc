@@ -69,32 +69,32 @@ fn full_adder() {
 
 #[test]
 fn rising_edge_flip_flop() {
-    let circuit = assert_circuit("port: CLK, T, Q;\nnext<up>(Q) = xor(T, Q);\n", 24);
+    let circuit = assert_circuit("port: CLK, T, Q;\nnext<rising>(Q) = xor(T, Q);\n", 24);
     assert_eq!(circuit.netlist.primitives.len(), 10);
 }
 
 #[test]
 fn falling_edge_flip_flop() {
-    let circuit = assert_circuit("port: CLK, T, Q;\nnext<down>(Q) = xor(T, Q);\n", 24);
+    let circuit = assert_circuit("port: CLK, T, Q;\nnext<falling>(Q) = xor(T, Q);\n", 24);
     assert!(circuit.network.optimal);
 }
 
 #[test]
 fn high_level_latch() {
-    let circuit = assert_circuit("port: CLK, D, Q;\nnext<up_flat>(Q) = D;\n", 10);
+    let circuit = assert_circuit("port: CLK, D, Q;\nlatch<high>(Q) = D;\n", 10);
     assert!(circuit.network.optimal);
 }
 
 #[test]
 fn low_level_latch() {
-    let circuit = assert_circuit("port: CLK, D, Q;\nnext<down_flat>(Q) = D;\n", 10);
+    let circuit = assert_circuit("port: CLK, D, Q;\nlatch<low>(Q) = D;\n", 10);
     assert!(circuit.network.optimal);
 }
 
 #[test]
 fn two_bit_counter() {
     let circuit = assert_circuit(
-        "port: CLK, EN, Q0, Q1;\nnext<up>(Q0) = xor(and(EN, not(Q1)), Q0);\nnext<up>(Q1) = xor(and(EN, Q0), Q1);\n",
+        "port: CLK, EN, Q0, Q1;\nnext<rising>(Q0) = xor(and(EN, not(Q1)), Q0);\nnext<rising>(Q1) = xor(and(EN, Q0), Q1);\n",
         50,
     );
     // A shared clock inverter plus the inverters inside the two flip-flops and
@@ -105,7 +105,7 @@ fn two_bit_counter() {
 #[test]
 fn sequential_with_combinational_output() {
     let circuit = assert_circuit(
-        "port: CLK, D, Q, Z;\nZ = and(D, Q);\nnext<up>(Q) = D;\n",
+        "port: CLK, D, Q, Z;\nZ = and(D, Q);\nnext<rising>(Q) = D;\n",
         20,
     );
     assert!(circuit.verification.checks > 0);
@@ -114,7 +114,7 @@ fn sequential_with_combinational_output() {
 #[test]
 fn mixed_edge_types() {
     let circuit = assert_circuit(
-        "port: CLK, A, B;\nnext<up>(A) = not(A);\nnext<down>(B) = not(B);\n",
+        "port: CLK, A, B;\nnext<rising>(A) = not(A);\nnext<falling>(B) = not(B);\n",
         30,
     );
     assert_eq!(circuit.netlist.gate_count(), 11);
@@ -206,7 +206,7 @@ fn every_pmos_and_nmos_is_connected_to_its_rail() {
 #[test]
 fn clock_may_be_renamed() {
     let circuit = run(
-        "port: CK, T, Q;\nclock: CK;\nnext<up>(Q) = xor(T, Q);\n",
+        "port: CK, T, Q;\nclock: CK;\nnext<rising>(Q) = xor(T, Q);\n",
         Options::default(),
     );
     assert_eq!(circuit.verification.status, VerificationStatus::Passed);

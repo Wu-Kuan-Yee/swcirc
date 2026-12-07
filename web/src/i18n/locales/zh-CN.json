@@ -45,7 +45,7 @@
   "header.themeLight": "浅色",
   "help.close": "关闭",
   "help.examples": "打开示例菜单，加载完整设计。",
-  "help.inputHelp": "使用布尔方程描述端口和行为。组合输出使用“=”，寄存器使用 next<up>、next<down>、next<up_flat> 或 next<down_flat>。",
+  "help.inputHelp": "使用布尔方程描述端口和行为。组合输出使用“=”，寄存器使用 next<rising>、next<falling>、latch<high> 或 latch<low>。",
   "help.inputLanguage": "设计语言",
   "help.model": "输出模型",
   "help.modelHelp": "每个结果都是静态互补 CMOS 网表：PMOS 上拉网络、NMOS 下拉网络、一条电源网络和一条接地网络，以及每个晶体管的全部端子。",

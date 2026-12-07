@@ -24,6 +24,10 @@ pub enum Op {
     Mux,
     /// Identity buffer.
     Buf,
+    /// Exactly one of the arguments is one.
+    OneHot,
+    /// At most one of the arguments is one.
+    OneHot0,
 }
 
 impl Op {
@@ -40,6 +44,8 @@ impl Op {
             "xnor" => Some(Self::Xnor),
             "mux" => Some(Self::Mux),
             "buf" => Some(Self::Buf),
+            "onehot" => Some(Self::OneHot),
+            "onehot0" => Some(Self::OneHot0),
             _ => None,
         }
     }
@@ -57,6 +63,8 @@ impl Op {
             Self::Xnor => "xnor",
             Self::Mux => "mux",
             Self::Buf => "buf",
+            Self::OneHot => "onehot",
+            Self::OneHot0 => "onehot0",
         }
     }
 
@@ -70,6 +78,7 @@ impl Op {
             Self::And | Self::Or | Self::Nand | Self::Nor | Self::Xor | Self::Xnor => {
                 Arity::AtLeast(2)
             }
+            Self::OneHot | Self::OneHot0 => Arity::AtLeast(1),
         }
     }
 }
@@ -83,53 +92,54 @@ pub enum Arity {
     AtLeast(usize),
 }
 
-/// Edge or level trigger of a state update.
+/// Trigger of a state update: an edge-triggered register or a level-sensitive
+/// transparent latch.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Edge {
-    /// Rising clock edge.
-    Up,
-    /// Falling clock edge.
-    Down,
-    /// Transparent while the clock is high.
-    UpFlat,
-    /// Transparent while the clock is low.
-    DownFlat,
+    /// Edge-triggered register updated at the rising clock edge.
+    Rising,
+    /// Edge-triggered register updated at the falling clock edge.
+    Falling,
+    /// Level-sensitive latch, transparent while the clock is high.
+    High,
+    /// Level-sensitive latch, transparent while the clock is low.
+    Low,
 }
 
 impl Edge {
-    /// Parse the identifier used inside `next<...>`.
+    /// Parse the trigger identifier used inside `next<...>` or `latch<...>`.
     #[must_use]
     pub fn from_name(name: &str) -> Option<Self> {
         match name {
-            "up" => Some(Self::Up),
-            "down" => Some(Self::Down),
-            "up_flat" => Some(Self::UpFlat),
-            "down_flat" => Some(Self::DownFlat),
+            "rising" => Some(Self::Rising),
+            "falling" => Some(Self::Falling),
+            "high" => Some(Self::High),
+            "low" => Some(Self::Low),
             _ => None,
         }
     }
 
-    /// Name used in reports (`up`, `down`, `up_flat`, `down_flat`).
+    /// Name used in reports (`rising`, `falling`, `high`, `low`).
     #[must_use]
     pub fn name(self) -> &'static str {
         match self {
-            Self::Up => "up",
-            Self::Down => "down",
-            Self::UpFlat => "up_flat",
-            Self::DownFlat => "down_flat",
+            Self::Rising => "rising",
+            Self::Falling => "falling",
+            Self::High => "high",
+            Self::Low => "low",
         }
     }
 
     /// True for edge-triggered registers.
     #[must_use]
     pub fn is_edge_triggered(self) -> bool {
-        matches!(self, Self::Up | Self::Down)
+        matches!(self, Self::Rising | Self::Falling)
     }
 
     /// True for level-sensitive latches.
     #[must_use]
     pub fn is_level_sensitive(self) -> bool {
-        matches!(self, Self::UpFlat | Self::DownFlat)
+        matches!(self, Self::High | Self::Low)
     }
 }
 
@@ -153,9 +163,9 @@ pub enum Statement {
     Clock(String),
     /// `name = expression;`
     Assign { name: String, expr: Expr },
-    /// `next<edge>(name) = expression;`
-    Next {
-        edge: Edge,
+    /// `next<trigger>(name) = expression;` or `latch<phase>(name) = ...;`
+    StateUpdate {
+        trigger: Edge,
         name: String,
         expr: Expr,
     },
@@ -168,6 +178,31 @@ pub struct Program {
     pub ports: Vec<String>,
     /// Optional explicit clock name.
     pub clock: Option<String>,
-    /// Assignment and next-state statements in source order.
+    /// Assignment and state-update statements in source order.
     pub statements: Vec<Statement>,
+    /// `assume:` constraints on the environment, in source order.
+    pub assumes: Vec<Expr>,
+    /// `assert:` properties the circuit must satisfy, in source order.
+    pub asserts: Vec<Expr>,
+}
+
+impl core::fmt::Display for Expr {
+    fn fmt(&self, formatter: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        match self {
+            Self::Const(true) => formatter.write_str("1"),
+            Self::Const(false) => formatter.write_str("0"),
+            Self::Var(name) => formatter.write_str(name),
+            Self::Call(op, args) => {
+                formatter.write_str(op.name())?;
+                formatter.write_str("(")?;
+                for (index, arg) in args.iter().enumerate() {
+                    if index > 0 {
+                        formatter.write_str(", ")?;
+                    }
+                    write!(formatter, "{arg}")?;
+                }
+                formatter.write_str(")")
+            }
+        }
+    }
 }

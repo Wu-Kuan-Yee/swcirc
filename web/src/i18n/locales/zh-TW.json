@@ -45,7 +45,7 @@
   "header.themeLight": "淺色",
   "help.close": "關閉",
   "help.examples": "開啟範例選單，載入完整的設計。",
-  "help.inputHelp": "使用布林方程式描述連接埠與行為。組合輸出使用「=」，暫存器則使用 next<up>、next<down>、next<up_flat> 或 next<down_flat>。",
+  "help.inputHelp": "使用布林方程式描述連接埠與行為。組合輸出使用「=」，暫存器則使用 next<rising>、next<falling>、latch<high> 或 latch<low>。",
   "help.inputLanguage": "設計語言",
   "help.model": "輸出模型",
   "help.modelHelp": "每個結果都是靜態互補式 CMOS 網路表：PMOS 上拉網路、NMOS 下拉網路、一條電源網路與一條接地網路，以及每個電晶體的所有端子。",

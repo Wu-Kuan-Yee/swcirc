@@ -43,7 +43,7 @@
   "header.themeLight": "Licht",
   "help.close": "Sluiten",
   "help.examples": "Open het menu Voorbeelden om een compleet ontwerp te laden.",
-  "help.inputHelp": "Beschrijf poorten en gedrag met Booleaanse vergelijkingen. Combinatorische uitgangen gebruiken '=', registers gebruiken next<up>, next<down>, next<up_flat> of next<down_flat>.",
+  "help.inputHelp": "Beschrijf poorten en gedrag met Booleaanse vergelijkingen. Combinatorische uitgangen gebruiken '=', registers gebruiken next<rising>, next<falling>, latch<high> of latch<low>.",
   "help.inputLanguage": "Ontwerptaal",
   "help.model": "Uitvoermodel",
   "help.modelHelp": "Elk resultaat is een statische complementaire CMOS-netlist: PMOS pull-upnetwerk, NMOS pull-downnetwerk, één voedingsnet en één aardnet, plus alle transistoraansluitingen.",

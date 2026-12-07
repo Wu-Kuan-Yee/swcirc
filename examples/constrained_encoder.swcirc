@@ -1,0 +1,10 @@
+# One-hot input constraint example.
+# Only one of the three request lines is ever asserted, so the encoder can
+# ignore the other combinations; the assertion checks the output invariant.
+port: R0, R1, R2, V, ID0, ID1;
+
+assume: onehot0(R0, R1, R2);
+assert: ~V | R0 | R1 | R2;
+V   = R0 | R1 | R2;
+ID0 = R1 | R2;
+ID1 = R2;

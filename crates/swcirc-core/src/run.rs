@@ -76,8 +76,11 @@ pub fn synthesize_design(source: &str, options: &Options) -> Result<Circuit> {
     let targets = synthesis_targets(&evaluated);
     let tables: Vec<crate::truth::TruthTable> =
         targets.iter().map(|target| target.table.clone()).collect();
+    let care: Vec<crate::truth::TruthTable> =
+        targets.iter().map(|target| target.care.clone()).collect();
     let network = synth::synthesize(
         &tables,
+        &care,
         synth::Options {
             effort: options.effort,
             max_leaves: options.max_leaves,
@@ -132,6 +135,7 @@ fn synthesis_targets(evaluated: &Evaluated) -> Vec<Target> {
             Target {
                 name: target.name.clone(),
                 table,
+                care: target.care.clone(),
                 kind: target.kind,
                 net_name: target.net_name.clone(),
             }

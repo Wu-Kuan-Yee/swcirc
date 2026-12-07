@@ -1,4 +1,4 @@
 # Low-level-sensitive transparent D latch.
 # Q follows D while the clock is low and holds its value while it is high.
 port: CLK, D, Q;
-next<down_flat>(Q) = D;
+latch<low>(Q) = D;

@@ -128,8 +128,10 @@ find any network within its state budget; that case is reported the same way
 
 `optimal: true` means: *no static complementary CMOS network in the model
 described in section 1, built from series-parallel complex gates with at most
-`--max-leaves` stacked devices, uses fewer transistors for the requested
-functions*.
+`--max-leaves` stacked devices, uses fewer transistors while matching the
+requested functions on every legal input/state row*. Without `assume:`
+constraints all rows are legal, which is the classic exact-minimisation
+meaning.
 
 This is a strong and useful guarantee, but it is a guarantee *within the
 model*. In particular it does not consider transistor-level tricks outside
@@ -143,9 +145,10 @@ format describes.
 For a sequential design the next-state functions are added to the list of
 combinational targets:
 
-- for `next<up>`/`next<down>`, the target is the next-state function itself;
-- for `next<up_flat>`/`next<down_flat>`, the latch topology stores the inverse
-  of its data input, so the complemented function is synthesised and the state
+- for `next<rising>` / `next<falling>`, the target is the next-state function
+  itself;
+- for `latch<high>` / `latch<low>`, the latch topology stores the inverse of
+  its data input, so the complemented function is synthesised and the state
   output still follows the function written by the user.
 
 After the combinational network is placed, every state output is wrapped in the
@@ -164,13 +167,20 @@ Before any netlist is returned, it is **simulated device by device**:
 - the simulator iterates to a fixed point and reports conflicts (for example a
   short between `VDD` and `GND`, or a node without a defined value).
 
-Combinational designs are checked for every input assignment when there are at
-most 12 inputs, otherwise for a deterministic sample. Sequential designs are
-driven through many clock cycles from several initial states, with random input
-vectors, and every state output and combinational output is compared with the
-specified function after each edge and each transparent phase. A netlist that
-fails verification is never reported; the run fails with an internal error
-instead.
+`assume:` constraints define the care set of the design: only legal
+(input, current state) assignments are driven and compared, every other row is
+a don't-care that synthesis may fill in arbitrarily. `assert:` properties are
+evaluated against the settled netlist values on every legal row and phase; a
+failing assertion reports a counterexample, and a legal input sequence that
+reaches a state violating an assumption also fails the run.
+
+Combinational designs are checked for every legal input assignment when there
+are at most 12 inputs, otherwise for a deterministic sample. Sequential designs
+are driven through many clock cycles from legal initial states, with random
+legal input vectors, and every state output and legal combinational output is
+compared with the specified function after each edge and each transparent
+phase. A netlist that fails verification is never reported; the run fails with
+an internal error instead.
 
 The number of checks performed is reported in `stats.verification.checks`.
 

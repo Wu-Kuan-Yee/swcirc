@@ -43,7 +43,7 @@
   "header.themeLight": "Světlý",
   "help.close": "Zavřít",
   "help.examples": "Otevřete nabídku Příklady a načtěte kompletní návrh.",
-  "help.inputHelp": "Popište porty a chování pomocí booleovských rovnic. Kombinační výstupy používají '=', registry používají next<up>, next<down>, next<up_flat> nebo next<down_flat>.",
+  "help.inputHelp": "Popište porty a chování pomocí booleovských rovnic. Kombinační výstupy používají '=', registry používají next<rising>, next<falling>, latch<high> nebo latch<low>.",
   "help.inputLanguage": "Jazyk návrhu",
   "help.model": "Výstupní model",
   "help.modelHelp": "Každý výsledek je statický komplementární CMOS netlist: PMOS pull-up síť, NMOS pull-down síť, jedna napájecí a jedna zemnicí síť a všechny terminály tranzistorů.",

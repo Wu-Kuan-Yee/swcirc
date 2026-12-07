@@ -108,14 +108,28 @@ function createSummary(result: OkResult): HTMLElement {
     );
   }
 
-  if (search) {
-    if (search.optimal) {
-      chips.append(
-        chip(t("result.stats.optimal"), undefined, { tone: "success", icon: true }),
-      );
-    } else {
-      chips.append(chip(t("result.stats.modeHeuristic")));
-    }
+  if (search && search.optimal) {
+    chips.append(
+      chip(t("result.stats.optimal"), undefined, { tone: "success", icon: true }),
+    );
+  }
+
+  const constraintLines: HTMLElement[] = [];
+  for (const expression of design.assume ?? []) {
+    constraintLines.push(
+      el("p", { class: "constraint-line" }, [
+        el("span", { class: "constraint-key", text: "assume:" }),
+        el("code", { text: expression }),
+      ]),
+    );
+  }
+  for (const expression of design.assert ?? []) {
+    constraintLines.push(
+      el("p", { class: "constraint-line" }, [
+        el("span", { class: "constraint-key", text: "assert:" }),
+        el("code", { text: expression }),
+      ]),
+    );
   }
 
   return el("div", { class: "result-summary" }, [
@@ -127,6 +141,7 @@ function createSummary(result: OkResult): HTMLElement {
       ioLine,
     ]),
     chips,
+    ...constraintLines,
   ]);
 }
 

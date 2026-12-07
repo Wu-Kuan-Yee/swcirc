@@ -43,7 +43,7 @@
   "header.themeLight": "Hell",
   "help.close": "Schließen",
   "help.examples": "Öffnen Sie das Menü „Beispiele“, um einen vollständigen Entwurf zu laden.",
-  "help.inputHelp": "Beschreiben Sie Ports und Verhalten mit Booleschen Gleichungen. Kombinatorische Ausgänge verwenden '=', Register verwenden next<up>, next<down>, next<up_flat> oder next<down_flat>.",
+  "help.inputHelp": "Beschreiben Sie Ports und Verhalten mit Booleschen Gleichungen. Kombinatorische Ausgänge verwenden '=', Register verwenden next<rising>, next<falling>, latch<high> oder latch<low>.",
   "help.inputLanguage": "Entwurfssprache",
   "help.model": "Ausgabemodell",
   "help.modelHelp": "Jedes Ergebnis ist eine statische komplementäre CMOS-Netzliste: PMOS-Pull-up-Netzwerk, NMOS-Pull-down-Netzwerk, ein Versorgungs- und ein Masse-Netz sowie alle Transistoranschlüsse.",

@@ -43,7 +43,7 @@
   "header.themeLight": "Clair",
   "help.close": "Fermer",
   "help.examples": "Ouvrez le menu Exemples pour charger une conception complète.",
-  "help.inputHelp": "Décrivez les ports et le comportement à l'aide d'équations booléennes. Les sorties combinatoires utilisent '=', les registres utilisent next<up>, next<down>, next<up_flat> ou next<down_flat>.",
+  "help.inputHelp": "Décrivez les ports et le comportement à l'aide d'équations booléennes. Les sorties combinatoires utilisent '=', les registres utilisent next<rising>, next<falling>, latch<high> ou latch<low>.",
   "help.inputLanguage": "Langage de conception",
   "help.model": "Modèle de sortie",
   "help.modelHelp": "Chaque résultat est une netlist CMOS complémentaire statique : réseau pull-up à PMOS, réseau pull-down à NMOS, une alimentation et une masse, ainsi que toutes les bornes de transistor.",

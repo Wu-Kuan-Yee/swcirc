@@ -43,7 +43,7 @@
   "header.themeLight": "Clar",
   "help.close": "Tanca",
   "help.examples": "Obre el menú Exemples per carregar un disseny complet.",
-  "help.inputHelp": "Descriu els ports i el comportament amb equacions booleanes. Les sortides combinacionals utilitzen '=', els registres utilitzen next<up>, next<down>, next<up_flat> o next<down_flat>.",
+  "help.inputHelp": "Descriu els ports i el comportament amb equacions booleanes. Les sortides combinacionals utilitzen '=', els registres utilitzen next<rising>, next<falling>, latch<high> o latch<low>.",
   "help.inputLanguage": "Llenguatge de disseny",
   "help.model": "Model de sortida",
   "help.modelHelp": "Cada resultat és una llista de connexions CMOS complementària estàtica: xarxa pull-up de PMOS, xarxa pull-down de NMOS, una alimentació i una massa, a més de tots els terminals del transistor.",

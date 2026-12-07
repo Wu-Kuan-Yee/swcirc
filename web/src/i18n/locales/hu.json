@@ -43,7 +43,7 @@
   "header.themeLight": "Világos",
   "help.close": "Bezárás",
   "help.examples": "Nyissa meg a Példák menüt egy teljes terv betöltéséhez.",
-  "help.inputHelp": "Írja le a portokat és a viselkedést logikai egyenletekkel. A kombinációs kimenetek '=' jelet használnak, a regiszterek pedig a next<up>, next<down>, next<up_flat> vagy next<down_flat> formát használják.",
+  "help.inputHelp": "Írja le a portokat és a viselkedést logikai egyenletekkel. A kombinációs kimenetek '=' jelet használnak, a regiszterek pedig a next<rising>, next<falling>, latch<high> vagy latch<low> formát használják.",
   "help.inputLanguage": "Tervezési nyelv",
   "help.model": "Kimeneti modell",
   "help.modelHelp": "Minden eredmény statikus komplementer CMOS-nettólista: PMOS felhúzó hálózat, NMOS lehúzó hálózat, egy táphálózat és egy földhálózat, valamint a tranzisztorok összes csatlakozója.",
