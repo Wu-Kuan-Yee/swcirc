@@ -55,6 +55,13 @@ export function applyTheme(): ThemeName {
   return effective;
 }
 
+/** Set (or clear with null) the explicit theme and apply it immediately. */
+export function setExplicitTheme(theme: ThemeName | null): ThemeName {
+  explicit = theme;
+  saveTheme(theme);
+  return applyTheme();
+}
+
 /** Switch to the opposite of the currently effective theme and persist it. */
 export function toggleTheme(): ThemeName {
   const next: ThemeName = getEffectiveTheme() === DARK ? LIGHT : DARK;

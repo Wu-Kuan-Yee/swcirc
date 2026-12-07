@@ -1,0 +1,398 @@
+/* Code editor: line numbers, highlighted backdrop, soft wrap and the settings
+ * dialog. Imported last so it can override the plain-textarea styles in
+ * layout.css and responsive.css. */
+
+:root {
+  --editor-function: #6d28d9;
+  --editor-number: #b45309;
+  --editor-operator: #0f766e;
+  --editor-gutter-bg: #f8fafc;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --editor-function: #c4b5fd;
+    --editor-number: #fbbf24;
+    --editor-operator: #5eead4;
+    --editor-gutter-bg: #0d1626;
+  }
+}
+
+:root[data-theme="dark"] {
+  --editor-function: #c4b5fd;
+  --editor-number: #fbbf24;
+  --editor-operator: #5eead4;
+  --editor-gutter-bg: #0d1626;
+}
+
+/* ------------------------------------------------------------- editor shell */
+
+.editor-shell {
+  --editor-font-size: 14px;
+  --editor-line-height: 1.55;
+  --editor-tab-size: 2;
+  --editor-bg: var(--surface);
+  --editor-text: var(--text);
+  --editor-muted: var(--muted);
+  --editor-gutter-text: var(--muted);
+  --editor-comment: var(--muted);
+  --editor-keyword: var(--accent);
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 300px;
+  background: var(--editor-bg);
+  color: var(--editor-text);
+}
+
+.editor-shell[data-scheme="solarized"] {
+  color-scheme: dark;
+  --editor-bg: #002b36;
+  --editor-text: #93a1a1;
+  --editor-muted: #657b83;
+  --editor-gutter-bg: #00252e;
+  --editor-gutter-text: #586e75;
+  --editor-comment: #586e75;
+  --editor-keyword: #859900;
+  --editor-function: #268bd2;
+  --editor-number: #b58900;
+  --editor-operator: #2aa198;
+}
+
+.editor-shell[data-scheme="monokai"] {
+  color-scheme: dark;
+  --editor-bg: #272822;
+  --editor-text: #f8f8f2;
+  --editor-muted: #a6a28c;
+  --editor-gutter-bg: #1f201b;
+  --editor-gutter-text: #75715e;
+  --editor-comment: #75715e;
+  --editor-keyword: #f92672;
+  --editor-function: #a6e22e;
+  --editor-number: #ae81ff;
+  --editor-operator: #66d9ef;
+}
+
+.editor-shell[data-scheme="contrast"] {
+  color-scheme: dark;
+  --editor-bg: #000000;
+  --editor-text: #ffffff;
+  --editor-muted: #d4d4d4;
+  --editor-gutter-bg: #000000;
+  --editor-gutter-text: #ffffff;
+  --editor-comment: #00ff66;
+  --editor-keyword: #ffff00;
+  --editor-function: #00ffff;
+  --editor-number: #ff9f1a;
+  --editor-operator: #ff66ff;
+}
+
+.editor-gutter {
+  flex: none;
+  padding: 14px 8px 14px 12px;
+  overflow: hidden;
+  border-right: 1px solid var(--border);
+  background: var(--editor-gutter-bg);
+  color: var(--editor-gutter-text);
+  font-family: var(--font-mono);
+  font-size: var(--editor-font-size);
+  line-height: var(--editor-line-height);
+  text-align: right;
+  user-select: none;
+}
+
+.editor-shell[data-line-numbers="false"] .editor-gutter {
+  display: none;
+}
+
+.editor-line-number {
+  height: calc(var(--editor-font-size) * var(--editor-line-height));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.editor-code {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.editor-highlight {
+  position: absolute;
+  inset: 0 auto auto 0;
+  margin: 0;
+  padding: 14px;
+  overflow: hidden;
+  color: var(--editor-text);
+  font-family: var(--font-mono);
+  font-size: var(--editor-font-size);
+  line-height: var(--editor-line-height);
+  tab-size: var(--editor-tab-size);
+  white-space: pre;
+  pointer-events: none;
+}
+
+.editor-line {
+  min-height: calc(var(--editor-font-size) * var(--editor-line-height));
+  white-space: pre;
+}
+
+.editor-shell[data-word-wrap="true"] .editor-highlight,
+.editor-shell[data-word-wrap="true"] .editor-line {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.code-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 14px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--editor-text);
+  font-family: var(--font-mono);
+  font-size: var(--editor-font-size);
+  line-height: var(--editor-line-height);
+  tab-size: var(--editor-tab-size);
+  white-space: pre;
+  overflow: auto;
+}
+
+.editor-shell[data-word-wrap="true"] .code-input {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.editor-shell[data-highlighting="false"] .code-input {
+  color: var(--editor-text);
+}
+
+.editor-shell[data-highlighting="false"] .editor-highlight {
+  visibility: hidden;
+}
+
+.code-input::placeholder {
+  color: var(--editor-muted);
+  opacity: 0.75;
+}
+
+.code-input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -3px;
+  border-radius: 8px;
+}
+
+.tok-keyword {
+  color: var(--editor-keyword);
+  font-weight: 650;
+}
+
+.tok-function {
+  color: var(--editor-function);
+}
+
+.tok-number {
+  color: var(--editor-number);
+}
+
+.tok-operator {
+  color: var(--editor-operator);
+}
+
+.tok-comment {
+  color: var(--editor-comment);
+  font-style: italic;
+}
+
+.tok-plain,
+.tok-identifier {
+  color: var(--editor-text);
+}
+
+/* Keep mobile/iOS from zooming on focus while still honouring larger choices. */
+@media (max-width: 639px) {
+  .code-input,
+  .editor-highlight,
+  .editor-gutter {
+    font-size: max(var(--editor-font-size), 16px);
+  }
+}
+
+@supports (-webkit-touch-callout: none) {
+  .code-input,
+  .editor-highlight,
+  .editor-gutter {
+    font-size: max(var(--editor-font-size), 16px);
+  }
+}
+
+/* ---------------------------------------------------------- settings dialog */
+
+.settings-dialog {
+  width: min(820px, calc(100vw - 28px));
+  max-width: none;
+  max-height: calc(100dvh - 40px);
+  margin: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+}
+
+.settings-dialog::backdrop {
+  background: rgba(4, 8, 16, 0.62);
+}
+
+.settings-card {
+  height: min(620px, calc(100dvh - 40px));
+}
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 8px;
+  overflow: auto;
+  border-right: 1px solid var(--border);
+}
+
+.settings-main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 16px 20px 18px;
+  overflow: auto;
+}
+
+.settings-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-section[hidden] {
+  display: none;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.setting-label {
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.setting-select {
+  min-width: 9rem;
+}
+
+.setting-switch {
+  appearance: none;
+  flex: none;
+  width: 42px;
+  height: 24px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--border-strong);
+  cursor: pointer;
+  transition: background 120ms ease;
+  position: relative;
+}
+
+.setting-switch::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  transition: transform 120ms ease;
+}
+
+.setting-switch:checked {
+  background: var(--accent);
+}
+
+.setting-switch:checked::before {
+  transform: translateX(18px);
+}
+
+.setting-switch:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.settings-note {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.settings-foot {
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 639px) {
+  .settings-dialog {
+    width: calc(100vw - 20px);
+    max-height: calc(100dvh - 24px);
+  }
+
+  .settings-card {
+    height: calc(100dvh - 24px);
+  }
+
+  .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .settings-nav {
+    flex-direction: row;
+    gap: 4px;
+    padding: 8px;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .settings-nav .help-nav-item {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .settings-main {
+    padding: 12px 14px 14px;
+  }
+
+  .setting-row {
+    gap: 10px;
+  }
+}

@@ -17,11 +17,14 @@ import type { HeaderView } from "./ui/header";
 import { createHeader } from "./ui/header";
 import type { HelpDialog } from "./ui/help";
 import { createHelpDialog } from "./ui/help";
+import { createSettingsDialog, type ThemeChoice } from "./ui/settings-dialog";
 import type { ResultView } from "./ui/result";
 import { createResultView } from "./ui/result";
 import { announce } from "./ui/status";
 import { clear, el } from "./ui/dom";
 import { loadSource, saveSource } from "./utils/storage";
+import { getExplicitTheme, setExplicitTheme } from "./utils/theme";
+import { loadSettings, saveSettings, type EditorSettings } from "./settings";
 import { applyTheme, onSystemThemeChange, toggleTheme } from "./utils/theme";
 import type { SynthesisEngine } from "./wasm";
 import { DEFAULT_OPTIONS, loadEngine } from "./wasm";
@@ -38,6 +41,7 @@ interface ShellRefs {
   resultView: ResultView;
   footer: FooterView;
   help: HelpDialog;
+  settings: ReturnType<typeof createSettingsDialog>;
   main: HTMLElement;
   mobileButtons: { design: HTMLButtonElement; result: HTMLButtonElement };
 }
@@ -66,6 +70,7 @@ function createApplicationState(): AppState {
 
 export function startApp(): void {
   const state = createApplicationState();
+  const editorSettings: EditorSettings = loadSettings();
   const engineState: EngineState = {
     promise: Promise.resolve(null),
     engine: null,
@@ -164,17 +169,21 @@ export function startApp(): void {
     const header = createHeader({
       onLanguageChoice: handleLanguageChoice,
       onToggleTheme: handleThemeToggle,
+      onOpenSettings: () => refs.settings.open(),
       onOpenHelp: () => refs.help.open(),
     });
 
-    const editor = createEditor({
-      onSourceChange: handleSourceChange,
-      onSynthesize: () => {
-        void synthesize();
+    const editor = createEditor(
+      {
+        onSourceChange: handleSourceChange,
+        onSynthesize: () => {
+          void synthesize();
+        },
+        onLoadExample: loadExample,
+        onClear: clearEditor,
       },
-      onLoadExample: loadExample,
-      onClear: clearEditor,
-    });
+      editorSettings,
+    );
 
     const resultView = createResultView({
       getState: () => state,
@@ -206,8 +215,31 @@ export function startApp(): void {
 
     const footer = createFooter(state.version);
     const help = createHelpDialog(() => state.version);
+    const settings = createSettingsDialog({
+      getSettings: () => editorSettings,
+      onChange: (next) => {
+        Object.assign(editorSettings, next);
+        saveSettings(editorSettings);
+        refs.editor.applySettings(editorSettings);
+      },
+      getThemeChoice: (): ThemeChoice => {
+        const explicit = getExplicitTheme();
+        return explicit ?? "auto";
+      },
+      onThemeChoice: (choice) => {
+        setExplicitTheme(choice === "auto" ? null : choice);
+        refs.header.sync();
+      },
+    });
 
-    root.append(skipLink, header.element, main, footer.element, help.element);
+    root.append(
+      skipLink,
+      header.element,
+      main,
+      footer.element,
+      help.element,
+      settings.element,
+    );
 
     return {
       root,
@@ -216,6 +248,7 @@ export function startApp(): void {
       resultView,
       footer,
       help,
+      settings,
       main,
       mobileButtons,
     };
@@ -229,6 +262,7 @@ export function startApp(): void {
     translateDocument();
     refs.header.sync();
     refs.help.refresh();
+    refs.settings.refresh();
     refs.footer.setVersion(state.version);
     refs.editor.updateIndicator();
     refs.editor.setBusy(state.busy);

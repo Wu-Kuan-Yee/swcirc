@@ -7,6 +7,7 @@ import { el, svgEl } from "./dom";
 export interface HeaderActions {
   onLanguageChoice(choice: string): void;
   onToggleTheme(): void;
+  onOpenSettings(): void;
   onOpenHelp(): void;
 }
 
@@ -129,6 +130,38 @@ export function createHeader(actions: HeaderActions): HeaderView {
   );
   themeButton.addEventListener("click", actions.onToggleTheme);
 
+  const settingsButton = el(
+    "button",
+    {
+      class: "icon-button settings-button",
+      attrs: { type: "button", "data-i18n-aria-label": "header.settings" },
+    },
+    [
+      svgEl(
+        "svg",
+        {
+          class: "icon",
+          attrs: {
+            viewBox: "0 0 24 24",
+            width: 20,
+            height: 20,
+            "aria-hidden": "true",
+            focusable: "false",
+          },
+        },
+        [
+          svgEl("circle", { attrs: { cx: 12, cy: 12, r: 3 } }),
+          svgEl("path", {
+            attrs: {
+              d: "M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4v-.2a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H2.8v-4h.2a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1z",
+            },
+          }),
+        ],
+      ),
+    ],
+  );
+  settingsButton.addEventListener("click", actions.onOpenSettings);
+
   const helpButton = el(
     "button",
     {
@@ -187,6 +220,7 @@ export function createHeader(actions: HeaderActions): HeaderView {
           languageSelect,
         ]),
         themeButton,
+        settingsButton,
         helpButton,
       ]),
     ]),

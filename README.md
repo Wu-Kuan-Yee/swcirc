@@ -51,6 +51,11 @@ connection table, wire the parts up, done.
   illumos, Android, iOS, HarmonyOS NEXT, WebAssembly — and any architecture
   Rust supports (`x86_64`, `aarch64`, `loongarch64`, `riscv64`, `powerpc64`,
   `s390x`, `sparc64`, ARM Cortex-M, ...).
+- **IDE-style editor**: line numbers, syntax highlighting with automatic,
+  Solarized, Monokai and high-contrast schemes, soft wrapping, comment
+  continuation on Enter, automatic indentation, parenthesis completion, and
+  configurable tab/font sizes. Preferences apply immediately, persist locally,
+  and have sensible defaults (line numbers and highlighting on, wrapping off).
 - **Built-in tutorial**: a multi-page, fully offline guide that starts from a
   single inverter and covers expressions, shared outputs, registers vs latches,
   constraints and reading the generated netlist, translated into all 32
@@ -124,6 +129,14 @@ usual precedence and parentheses: `~`/`!` (NOT), `&`/`&&`/`*` (AND), `^`
 (XOR), `|`/`||`/`+` (OR). The two notations can be mixed. For example
 `next<rising>(Q) = (~E & Q) | (E & D);` is the same as
 `next<rising>(Q) = or(and(not(E), Q), and(E, D));`.
+
+The gear button opens IDE-style editor preferences: line numbers, syntax
+highlighting with Automatic/Solarized/Monokai/High-contrast schemes, word wrap,
+comment continuation, auto indent, parenthesis completion, and tab/font size.
+Every option applies immediately and is remembered on the device; see
+[docs/editor-settings.md](docs/editor-settings.md).
+
+![Editor settings dialog with the highlighting scheme selector](docs/images/settings.png)
 
 ## How it works
 

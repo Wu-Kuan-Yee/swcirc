@@ -6,6 +6,7 @@ import "./styles/components.css";
 import "./styles/tables.css";
 import "./styles/schematic.css";
 import "./styles/responsive.css";
+import "./styles/editor.css";
 
 import { startApp } from "./app";
 
