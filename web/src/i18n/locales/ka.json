@@ -35,8 +35,6 @@
   "examples.nand": "NAND ელემენტი",
   "examples.not": "ინვერტორი (NOT)",
   "examples.xor": "XOR ელემენტი",
-  "footer.model": "სტატიკური CMOS · ტრანზისტორის დონეზე შემოწმებული",
-  "footer.offline": "მუშაობს ლოკალურად · ქსელის გარეშე",
   "footer.version": "ვერსია {version}",
   "header.help": "დახმარება",
   "header.language": "ენა",

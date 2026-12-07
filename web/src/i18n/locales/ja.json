@@ -35,8 +35,6 @@
   "examples.nand": "NANDゲート",
   "examples.not": "インバータ（NOT）",
   "examples.xor": "XORゲート",
-  "footer.model": "スタティック CMOS · スイッチレベル検証",
-  "footer.offline": "ローカル実行 · ネット接続不要",
   "footer.version": "バージョン {version}",
   "header.help": "ヘルプ",
   "header.language": "言語",

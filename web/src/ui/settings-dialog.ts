@@ -11,9 +11,8 @@ import {
   type TabSize,
 } from "../settings";
 import { el, svgEl } from "./dom";
+import type { ThemeChoice } from "../utils/theme";
 import { translateDom } from "./translate";
-
-export type ThemeChoice = "auto" | "light" | "dark";
 
 export interface SettingsDialogOptions {
   getSettings(): EditorSettings;

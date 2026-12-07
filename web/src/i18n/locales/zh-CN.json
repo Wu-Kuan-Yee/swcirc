@@ -35,8 +35,6 @@
   "examples.nand": "NAND 门电路",
   "examples.not": "反相器（NOT）",
   "examples.xor": "XOR 门电路",
-  "footer.model": "静态 CMOS · 开关级验证",
-  "footer.offline": "本地运行 · 无需联网",
   "footer.version": "版本 {version}",
   "header.help": "帮助",
   "header.language": "语言",

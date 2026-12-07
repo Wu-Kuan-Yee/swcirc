@@ -1,12 +1,12 @@
 // Application header: brand, language selector, theme toggle and help button.
 
 import { LANGUAGES, getLanguageChoice, t } from "../i18n";
-import { getEffectiveTheme } from "../utils/theme";
+import { getExplicitTheme, type ThemeChoice } from "../utils/theme";
 import { el, svgEl } from "./dom";
 
 export interface HeaderActions {
   onLanguageChoice(choice: string): void;
-  onToggleTheme(): void;
+  onThemeChoice(choice: ThemeChoice): void;
   onOpenSettings(): void;
   onOpenHelp(): void;
 }
@@ -52,6 +52,23 @@ function brandLogo(): SVGSVGElement {
 }
 
 function themeIcons(): SVGSVGElement[] {
+  const monitor = svgEl(
+    "svg",
+    {
+      class: "icon theme-icon theme-icon-auto",
+      attrs: {
+        viewBox: "0 0 24 24",
+        width: 20,
+        height: 20,
+        "aria-hidden": "true",
+        focusable: "false",
+      },
+    },
+    [
+      svgEl("rect", { attrs: { x: 3, y: 4, width: 18, height: 12, rx: 2 } }),
+      svgEl("path", { attrs: { d: "M9 20h6M12 16v4" } }),
+    ],
+  );
   const sun = svgEl(
     "svg",
     {
@@ -91,7 +108,7 @@ function themeIcons(): SVGSVGElement[] {
       }),
     ],
   );
-  return [sun, moon];
+  return [monitor, sun, moon];
 }
 
 export function createHeader(actions: HeaderActions): HeaderView {
@@ -119,16 +136,88 @@ export function createHeader(actions: HeaderActions): HeaderView {
     actions.onLanguageChoice(languageSelect.value);
   });
 
-  const [sun, moon] = themeIcons();
+  const [monitor, sun, moon] = themeIcons();
   const themeButton = el(
     "button",
     {
       class: "icon-button theme-button",
-      attrs: { type: "button", "data-i18n-aria-label": "header.theme" },
+      attrs: {
+        type: "button",
+        "aria-haspopup": "menu",
+        "aria-expanded": "false",
+        "data-i18n-aria-label": "header.theme",
+        "data-i18n-title": "header.theme",
+        "data-theme-choice": "auto",
+      },
     },
-    [...(sun ? [sun] : []), ...(moon ? [moon] : [])],
+    [...(monitor ? [monitor] : []), ...(sun ? [sun] : []), ...(moon ? [moon] : [])],
   );
-  themeButton.addEventListener("click", actions.onToggleTheme);
+
+  const themeMenu = el("div", {
+    class: "theme-menu",
+    attrs: {
+      role: "menu",
+      "aria-label": t("header.theme"),
+      "data-i18n-aria-label": "header.theme",
+      hidden: "",
+    },
+  });
+  const themeChoices: ReadonlyArray<readonly [ThemeChoice, string]> = [
+    ["auto", "lang.auto"],
+    ["light", "header.themeLight"],
+    ["dark", "header.themeDark"],
+  ];
+  const themeMenuItems = new Map<ThemeChoice, HTMLButtonElement>();
+  for (const [choice, labelKey] of themeChoices) {
+    const item = el("button", {
+      class: "theme-menu-item",
+      attrs: { type: "button", role: "menuitemradio", "aria-checked": "false" },
+      text: t(labelKey),
+    });
+    item.dataset.i18n = labelKey;
+    item.addEventListener("click", () => {
+      actions.onThemeChoice(choice);
+      closeThemeMenu(true);
+    });
+    themeMenuItems.set(choice, item);
+    themeMenu.append(item);
+  }
+
+  let themeMenuOpen = false;
+  const closeThemeMenu = (focusButton: boolean): void => {
+    if (!themeMenuOpen) return;
+    themeMenuOpen = false;
+    themeMenu.hidden = true;
+    themeButton.setAttribute("aria-expanded", "false");
+    document.removeEventListener("click", handleDocumentClick, true);
+    document.removeEventListener("keydown", handleMenuKeydown);
+    if (focusButton) themeButton.focus();
+  };
+  const handleDocumentClick = (event: MouseEvent): void => {
+    if (!themeControl.contains(event.target as Node)) closeThemeMenu(false);
+  };
+  const handleMenuKeydown = (event: KeyboardEvent): void => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeThemeMenu(true);
+    }
+  };
+  const themeControl = el("div", { class: "theme-control" }, [themeButton, themeMenu]);
+  themeButton.addEventListener("click", () => {
+    if (themeMenuOpen) {
+      closeThemeMenu(false);
+      return;
+    }
+    themeMenuOpen = true;
+    themeMenu.hidden = false;
+    themeButton.setAttribute("aria-expanded", "true");
+    const selected = themeMenu.querySelector<HTMLButtonElement>(
+      '[aria-checked="true"]',
+    );
+    selected?.focus();
+    document.addEventListener("click", handleDocumentClick, true);
+    document.addEventListener("keydown", handleMenuKeydown);
+  });
 
   const settingsButton = el(
     "button",
@@ -219,7 +308,7 @@ export function createHeader(actions: HeaderActions): HeaderView {
           }),
           languageSelect,
         ]),
-        themeButton,
+        themeControl,
         settingsButton,
         helpButton,
       ]),
@@ -232,10 +321,18 @@ export function createHeader(actions: HeaderActions): HeaderView {
       Array.from(languageSelect.options).some((option) => option.value === choice)
         ? choice
         : "auto";
-    const dark = getEffectiveTheme() === "dark";
-    themeButton.setAttribute("aria-pressed", dark ? "true" : "false");
-    themeButton.classList.toggle("is-dark", dark);
-    themeButton.title = dark ? t("header.themeLight") : t("header.themeDark");
+    const themeChoice: ThemeChoice = getExplicitTheme() ?? "auto";
+    themeButton.dataset.themeChoice = themeChoice;
+    themeButton.title = `${t("header.theme")}: ${
+      themeChoice === "auto"
+        ? t("lang.auto")
+        : themeChoice === "light"
+          ? t("header.themeLight")
+          : t("header.themeDark")
+    }`;
+    for (const [value, item] of themeMenuItems) {
+      item.setAttribute("aria-checked", value === themeChoice ? "true" : "false");
+    }
   };
   sync();
 

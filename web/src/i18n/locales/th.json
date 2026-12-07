@@ -35,8 +35,6 @@
   "examples.nand": "เกต NAND",
   "examples.not": "อินเวอร์เตอร์ (NOT)",
   "examples.xor": "เกต XOR",
-  "footer.model": "CMOS แบบสแตติก · ตรวจสอบระดับทรานซิสเตอร์",
-  "footer.offline": "ทำงานในเครื่อง · ไม่ต้องเชื่อมต่อเครือข่าย",
   "footer.version": "เวอร์ชัน {version}",
   "header.help": "ช่วยเหลือ",
   "header.language": "ภาษา",

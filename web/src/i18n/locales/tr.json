@@ -35,8 +35,6 @@
   "examples.nand": "NAND kapısı",
   "examples.not": "İnverter (NOT)",
   "examples.xor": "XOR kapısı",
-  "footer.model": "Statik CMOS · transistör düzeyinde doğrulandı",
-  "footer.offline": "Yerel çalışır · ağ erişimi yok",
   "footer.version": "Sürüm {version}",
   "header.help": "Yardım",
   "header.language": "Dil",

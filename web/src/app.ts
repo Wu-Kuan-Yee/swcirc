@@ -17,15 +17,15 @@ import type { HeaderView } from "./ui/header";
 import { createHeader } from "./ui/header";
 import type { HelpDialog } from "./ui/help";
 import { createHelpDialog } from "./ui/help";
-import { createSettingsDialog, type ThemeChoice } from "./ui/settings-dialog";
+import { createSettingsDialog } from "./ui/settings-dialog";
 import type { ResultView } from "./ui/result";
 import { createResultView } from "./ui/result";
 import { announce } from "./ui/status";
 import { clear, el } from "./ui/dom";
 import { loadSource, saveSource } from "./utils/storage";
-import { getExplicitTheme, setExplicitTheme } from "./utils/theme";
+import { getExplicitTheme, setExplicitTheme, type ThemeChoice } from "./utils/theme";
 import { loadSettings, saveSettings, type EditorSettings } from "./settings";
-import { applyTheme, onSystemThemeChange, toggleTheme } from "./utils/theme";
+import { applyTheme, onSystemThemeChange } from "./utils/theme";
 import type { SynthesisEngine } from "./wasm";
 import { DEFAULT_OPTIONS, loadEngine } from "./wasm";
 import type { SynthesisResult } from "./types";
@@ -168,7 +168,7 @@ export function startApp(): void {
 
     const header = createHeader({
       onLanguageChoice: handleLanguageChoice,
-      onToggleTheme: handleThemeToggle,
+      onThemeChoice: handleThemeChoice,
       onOpenSettings: () => refs.settings.open(),
       onOpenHelp: () => refs.help.open(),
     });
@@ -226,10 +226,7 @@ export function startApp(): void {
         const explicit = getExplicitTheme();
         return explicit ?? "auto";
       },
-      onThemeChoice: (choice) => {
-        setExplicitTheme(choice === "auto" ? null : choice);
-        refs.header.sync();
-      },
+      onThemeChoice: handleThemeChoice,
     });
 
     root.append(
@@ -270,9 +267,10 @@ export function startApp(): void {
     syncMobileButtons();
   }
 
-  function handleThemeToggle(): void {
-    toggleTheme();
+  function handleThemeChoice(choice: ThemeChoice): void {
+    setExplicitTheme(choice === "auto" ? null : choice);
     refs.header.sync();
+    refs.settings.refresh();
   }
 
   function handleSourceChange(source: string): void {

@@ -35,8 +35,6 @@
   "examples.nand": "Cổng NAND",
   "examples.not": "Bộ đảo (NOT)",
   "examples.xor": "Cổng XOR",
-  "footer.model": "CMOS tĩnh · kiểm chứng ở mức transistor",
-  "footer.offline": "Chạy cục bộ · không cần mạng",
   "footer.version": "Phiên bản {version}",
   "header.help": "Trợ giúp",
   "header.language": "Ngôn ngữ",

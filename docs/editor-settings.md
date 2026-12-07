@@ -15,7 +15,7 @@ survives restarts. The **Reset to defaults** button restores the values below.
 | Behavior | Continue comments on Enter | on | A new line after `# ...` / `// ...` starts with the same prefix |
 | Behavior | Auto indent | on | Enter keeps the indentation of the current line |
 | Behavior | Auto-close parentheses | on | Typing `(` inserts `()` with the caret inside; typing `)` over the inserted one moves past it |
-| Appearance | Theme | Automatic | Application theme: automatic, light or dark |
+| Appearance | Theme | Automatic | Application theme: automatic (follows the system), light or dark. The same three choices are available from the header theme menu. |
 
 Keyboard behaviour follows common code editors: Tab indents the current line or
 a selected block, Shift+Tab outdents, Ctrl+Enter synthesises, and the normal

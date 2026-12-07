@@ -130,10 +130,12 @@ usual precedence and parentheses: `~`/`!` (NOT), `&`/`&&`/`*` (AND), `^`
 `next<rising>(Q) = (~E & Q) | (E & D);` is the same as
 `next<rising>(Q) = or(and(not(E), Q), and(E, D));`.
 
-The gear button opens IDE-style editor preferences: line numbers, syntax
-highlighting with Automatic/Solarized/Monokai/High-contrast schemes, word wrap,
-comment continuation, auto indent, parenthesis completion, and tab/font size.
-Every option applies immediately and is remembered on the device; see
+The theme button in the header offers Automatic (follow the operating system),
+Light and Dark; the same choice is available in Settings. The gear button opens
+IDE-style editor preferences: line numbers, syntax highlighting with
+Automatic/Solarized/Monokai/High-contrast schemes, word wrap, comment
+continuation, auto indent, parenthesis completion, and tab/font size. Every
+option applies immediately and is remembered on the device; see
 [docs/editor-settings.md](docs/editor-settings.md).
 
 ![Editor settings dialog with the highlighting scheme selector](docs/images/settings.png)

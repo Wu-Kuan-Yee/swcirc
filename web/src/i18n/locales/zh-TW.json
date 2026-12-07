@@ -35,8 +35,6 @@
   "examples.nand": "NAND 閘",
   "examples.not": "反相器（NOT）",
   "examples.xor": "XOR 閘",
-  "footer.model": "靜態 CMOS · 開關級驗證",
-  "footer.offline": "本機執行 · 無需連網",
   "footer.version": "版本 {version}",
   "header.help": "說明",
   "header.language": "語言",

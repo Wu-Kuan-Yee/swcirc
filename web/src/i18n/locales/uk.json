@@ -35,8 +35,6 @@
   "examples.nand": "Вентиль NAND",
   "examples.not": "Інвертор (NOT)",
   "examples.xor": "Вентиль XOR",
-  "footer.model": "Статичний CMOS · перевірка на рівні транзисторів",
-  "footer.offline": "Працює локально · без доступу до мережі",
   "footer.version": "Версія {version}",
   "header.help": "Довідка",
   "header.language": "Мова",

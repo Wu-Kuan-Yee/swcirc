@@ -6,6 +6,9 @@ import { loadTheme, saveTheme, type ThemeName } from "./storage";
 const DARK: ThemeName = "dark";
 const LIGHT: ThemeName = "light";
 
+/** Selectable application theme: automatic follows the system preference. */
+export type ThemeChoice = "auto" | "light" | "dark";
+
 const THEME_COLORS: Record<ThemeName, string> = {
   light: "#f7f9fc",
   dark: "#0b1220",

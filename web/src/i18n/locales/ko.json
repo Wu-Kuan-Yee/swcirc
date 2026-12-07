@@ -35,8 +35,6 @@
   "examples.nand": "NAND 게이트",
   "examples.not": "인버터(NOT)",
   "examples.xor": "XOR 게이트",
-  "footer.model": "정적 CMOS · 스위치 레벨 검증",
-  "footer.offline": "로컬 실행 · 네트워크 불필요",
   "footer.version": "버전 {version}",
   "header.help": "도움말",
   "header.language": "언어",

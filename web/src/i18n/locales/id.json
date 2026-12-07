@@ -35,8 +35,6 @@
   "examples.nand": "Gerbang NAND",
   "examples.not": "Inverter (NOT)",
   "examples.xor": "Gerbang XOR",
-  "footer.model": "CMOS statis · diverifikasi pada tingkat transistor",
-  "footer.offline": "Berjalan lokal · tanpa akses jaringan",
   "footer.version": "Versi {version}",
   "header.help": "Bantuan",
   "header.language": "Bahasa",
