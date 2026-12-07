@@ -167,5 +167,8 @@
   "settings.vimMode": "Vim-reĝimo",
   "editor.import": "Importi el dosiero",
   "editor.export": "Eksporti al dosiero",
-  "editor.importError": "Ne eblis malfermi tiun dosieron."
+  "editor.importError": "Ne eblis malfermi tiun dosieron.",
+  "editor.exportName": "Dosiernomo",
+  "editor.exportSaved": "Konservita: {name}",
+  "editor.exportDownloaded": "Elŝutita: {name}"
 }

@@ -167,5 +167,8 @@
   "settings.vimMode": "Mode Vim",
   "editor.import": "Impor dari file",
   "editor.export": "Ekspor ke file",
-  "editor.importError": "File itu tidak dapat dibuka."
+  "editor.importError": "File itu tidak dapat dibuka.",
+  "editor.exportName": "Nama file",
+  "editor.exportSaved": "{name} disimpan",
+  "editor.exportDownloaded": "{name} diunduh"
 }

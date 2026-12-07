@@ -167,5 +167,8 @@
   "settings.vimMode": "Vim 모드",
   "editor.import": "파일에서 가져오기",
   "editor.export": "파일로 내보내기",
-  "editor.importError": "파일을 열 수 없습니다."
+  "editor.importError": "파일을 열 수 없습니다.",
+  "editor.exportName": "파일 이름",
+  "editor.exportSaved": "{name} 저장됨",
+  "editor.exportDownloaded": "{name} 다운로드됨"
 }

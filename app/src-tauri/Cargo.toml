@@ -22,6 +22,11 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 
+# Native save dialogs are only needed by the desktop shell; mobile builds use
+# the browser fallback path instead of linking the desktop dialog backend.
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-dialog = "2"
+
 [profile.release]
 opt-level = 3
 lto = "thin"

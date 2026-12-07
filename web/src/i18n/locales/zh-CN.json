@@ -167,5 +167,8 @@
   "settings.vimMode": "Vim 模式",
   "editor.import": "从文件导入",
   "editor.export": "导出到文件",
-  "editor.importError": "无法打开该文件。"
+  "editor.importError": "无法打开该文件。",
+  "editor.exportName": "文件名",
+  "editor.exportSaved": "已保存 {name}",
+  "editor.exportDownloaded": "已下载 {name}"
 }

@@ -167,5 +167,8 @@
   "settings.vimMode": "Vim-tila",
   "editor.import": "Tuo tiedostosta",
   "editor.export": "Vie tiedostoon",
-  "editor.importError": "Tiedostoa ei voitu avata."
+  "editor.importError": "Tiedostoa ei voitu avata.",
+  "editor.exportName": "Tiedostonimi",
+  "editor.exportSaved": "{name} tallennettu",
+  "editor.exportDownloaded": "{name} ladattu"
 }

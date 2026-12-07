@@ -167,5 +167,8 @@
   "settings.vimMode": "Mode Vim",
   "editor.import": "Importer depuis un fichier",
   "editor.export": "Exporter vers un fichier",
-  "editor.importError": "Impossible d’ouvrir ce fichier."
+  "editor.importError": "Impossible d’ouvrir ce fichier.",
+  "editor.exportName": "Nom du fichier",
+  "editor.exportSaved": "{name} enregistré",
+  "editor.exportDownloaded": "{name} téléchargé"
 }

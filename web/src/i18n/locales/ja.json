@@ -167,5 +167,8 @@
   "settings.vimMode": "Vim モード",
   "editor.import": "ファイルから読み込む",
   "editor.export": "ファイルに書き出す",
-  "editor.importError": "そのファイルを開けませんでした。"
+  "editor.importError": "そのファイルを開けませんでした。",
+  "editor.exportName": "ファイル名",
+  "editor.exportSaved": "{name} を保存しました",
+  "editor.exportDownloaded": "{name} をダウンロードしました"
 }

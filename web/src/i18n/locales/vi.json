@@ -167,5 +167,8 @@
   "settings.vimMode": "Chế độ Vim",
   "editor.import": "Nhập từ tệp",
   "editor.export": "Xuất ra tệp",
-  "editor.importError": "Không thể mở tệp đó."
+  "editor.importError": "Không thể mở tệp đó.",
+  "editor.exportName": "Tên tệp",
+  "editor.exportSaved": "Đã lưu {name}",
+  "editor.exportDownloaded": "Đã tải xuống {name}"
 }

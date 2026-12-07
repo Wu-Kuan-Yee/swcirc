@@ -167,5 +167,8 @@
   "settings.vimMode": "Vim режим",
   "editor.import": "Увоз из датотеке",
   "editor.export": "Извоз у датотеку",
-  "editor.importError": "Датотека није могла бити отворена."
+  "editor.importError": "Датотека није могла бити отворена.",
+  "editor.exportName": "Назив датотеке",
+  "editor.exportSaved": "Сачувано: {name}",
+  "editor.exportDownloaded": "Преузето: {name}"
 }

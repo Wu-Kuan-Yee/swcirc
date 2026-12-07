@@ -167,5 +167,8 @@
   "settings.vimMode": "Vim რეჟიმი",
   "editor.import": "ფაილიდან იმპორტი",
   "editor.export": "ფაილში ექსპორტი",
-  "editor.importError": "ფაილის გახსნა ვერ მოხერხდა."
+  "editor.importError": "ფაილის გახსნა ვერ მოხერხდა.",
+  "editor.exportName": "ფაილის სახელი",
+  "editor.exportSaved": "{name} შენახულია",
+  "editor.exportDownloaded": "{name} ჩამოტვირთულია"
 }

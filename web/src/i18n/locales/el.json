@@ -167,5 +167,8 @@
   "settings.vimMode": "Λειτουργία Vim",
   "editor.import": "Εισαγωγή από αρχείο",
   "editor.export": "Εξαγωγή σε αρχείο",
-  "editor.importError": "Δεν ήταν δυνατό το άνοιγμα του αρχείου."
+  "editor.importError": "Δεν ήταν δυνατό το άνοιγμα του αρχείου.",
+  "editor.exportName": "Όνομα αρχείου",
+  "editor.exportSaved": "Το {name} αποθηκεύτηκε",
+  "editor.exportDownloaded": "Το {name} λήφθηκε"
 }

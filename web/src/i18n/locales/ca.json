@@ -167,5 +167,8 @@
   "settings.vimMode": "Mode Vim",
   "editor.import": "Importa des d'un fitxer",
   "editor.export": "Exporta a un fitxer",
-  "editor.importError": "No s'ha pogut obrir aquest fitxer."
+  "editor.importError": "No s'ha pogut obrir aquest fitxer.",
+  "editor.exportName": "Nom del fitxer",
+  "editor.exportSaved": "{name} desat",
+  "editor.exportDownloaded": "{name} baixat"
 }

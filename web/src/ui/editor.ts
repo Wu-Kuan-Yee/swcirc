@@ -323,25 +323,131 @@ export function createEditor(
     }
   }
 
-  const exportFileName = (): string => {
-    let name = currentFileName?.trim() || "design.swcirc";
+  const normalizeExportName = (candidate: string): string => {
+    let name = candidate.trim() || "design.swcirc";
     name = name.replace(/[\\/:*?"<>|]+/g, "_");
     if (name.length === 0) name = "design.swcirc";
     if (!/\.[A-Za-z0-9]+$/.test(name)) name += ".swcirc";
     return name;
   };
 
-  const exportSource = (): void => {
-    const blob = new Blob([textarea.value], { type: "text/plain;charset=utf-8" });
+  const exportFileName = (): string => normalizeExportName(currentFileName ?? "design.swcirc");
+
+  const toast = el("div", {
+    class: "editor-toast",
+    attrs: { role: "status", "aria-live": "polite", hidden: "" },
+  });
+  document.body.append(toast);
+  let toastTimer = 0;
+  const showToast = (message: string): void => {
+    toast.textContent = message;
+    toast.hidden = false;
+    toast.classList.add("is-visible");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      toast.classList.remove("is-visible");
+      toast.hidden = true;
+    }, 4500);
+  };
+
+  const downloadText = (name: string, text: string): void => {
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = exportFileName();
+    anchor.download = name;
     anchor.rel = "noopener";
     document.body.append(anchor);
     anchor.click();
     anchor.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const basename = (path: string): string =>
+    path.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || path;
+
+  interface TauriInvokeWindow extends Window {
+    __TAURI_INTERNALS__?: {
+      invoke<T>(command: string, args?: Record<string, unknown>): Promise<T>;
+    };
+  }
+
+  interface WritableFile {
+    write(data: string): Promise<void>;
+    close(): Promise<void>;
+  }
+
+  interface SaveFileHandle {
+    createWritable(): Promise<WritableFile>;
+  }
+
+  interface SavePickerWindow extends Window {
+    showSaveFilePicker?: (options: {
+      suggestedName?: string;
+      types?: Array<{ description?: string; accept: Record<string, string[]> }>;
+    }) => Promise<SaveFileHandle>;
+  }
+
+  const exportSource = async (): Promise<void> => {
+    const name = exportFileName();
+    const contents = textarea.value;
+
+    // Native desktop shell: the operating system presents a real save dialog
+    // with a directory chooser and editable file name.
+    const tauri = (window as TauriInvokeWindow).__TAURI_INTERNALS__;
+    if (tauri && typeof tauri.invoke === "function") {
+      try {
+        const saved = await tauri.invoke<string | null>("save_text_file", {
+          defaultName: name,
+          contents,
+        });
+        if (saved !== null) {
+          showToast(t("editor.exportSaved", { name: basename(saved) }));
+        }
+        return;
+      } catch {
+        // The command is desktop-only (or the write failed). Fall through to
+        // the browser mechanisms so mobile and web builds still react.
+      }
+    }
+
+    // Chromium browsers expose a native save dialog through this API.
+    const picker = (window as SavePickerWindow).showSaveFilePicker;
+    if (typeof picker === "function") {
+      try {
+        const handle = await picker.call(window, {
+          suggestedName: name,
+          types: [
+            {
+              description: "swcirc design",
+              accept: { "text/plain": [".swcirc", ".txt"] },
+            },
+          ],
+        });
+        const writable = await handle.createWritable();
+        await writable.write(contents);
+        await writable.close();
+        showToast(t("editor.exportSaved", { name }));
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        // Fall through to the download fallback.
+      }
+    }
+
+    // Last resort: ask for a name and download through the browser. Browsers
+    // without a save picker cannot choose a directory from a web page, but the
+    // file name and the completed download are made explicit.
+    let requested: string | null = name;
+    try {
+      requested = window.prompt(t("editor.exportName"), name);
+    } catch {
+      requested = name;
+    }
+    if (requested === null) return;
+    const finalName = normalizeExportName(requested);
+    downloadText(finalName, contents);
+    showToast(t("editor.exportDownloaded", { name: finalName }));
   };
 
   importButton.addEventListener("click", () => fileInput.click());
@@ -350,7 +456,9 @@ export function createEditor(
     fileInput.value = "";
     if (file) void importFile(file);
   });
-  exportButton.addEventListener("click", exportSource);
+  exportButton.addEventListener("click", () => {
+    void exportSource();
+  });
 
   const handleDragOver = (event: DragEvent): void => {
     if (!event.dataTransfer?.types.includes("Files")) return;

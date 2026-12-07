@@ -47,9 +47,13 @@ The editor toolbar has import and export buttons:
 - **Import** reads a local text file as UTF-8 (up to 2 MiB) into the editor. Use
   the button or drag a file onto the code area. Imported files are not
   auto-synthesised; press Synthesize when ready.
-- **Export** downloads the current source as a text file. The file name is the
-  name of the imported or example file when known, otherwise `design.swcirc`;
-  a missing extension gets `.swcirc`. Export is disabled while the editor is
-  empty.
+- **Export** opens the platform's real save flow. The desktop application uses
+  the operating system's native save dialog with a directory chooser and an
+  editable file name. Chromium-based browsers use the File System Access save
+  dialog; other browsers prompt for a file name and download into their normal
+  downloads folder (web pages cannot choose a directory there). The suggested
+  name is the imported or example file name when known, otherwise
+  `design.swcirc`; a missing extension gets `.swcirc`. Export is disabled while
+  the editor is empty, and a toast confirms where the file was saved/downloaded.
 - The IDE-style Settings dialog has an **About swcirc** section with the version,
   description and license.

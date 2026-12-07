@@ -167,5 +167,8 @@
   "settings.vimMode": "Рэжым Vim",
   "editor.import": "Імпарт з файла",
   "editor.export": "Экспарт у файл",
-  "editor.importError": "Не ўдалося адкрыць файл."
+  "editor.importError": "Не ўдалося адкрыць файл.",
+  "editor.exportName": "Імя файла",
+  "editor.exportSaved": "Захавана: {name}",
+  "editor.exportDownloaded": "Спампавана: {name}"
 }

@@ -167,5 +167,8 @@
   "settings.vimMode": "Režim Vim",
   "editor.import": "Importovat ze souboru",
   "editor.export": "Exportovat do souboru",
-  "editor.importError": "Soubor se nepodařilo otevřít."
+  "editor.importError": "Soubor se nepodařilo otevřít.",
+  "editor.exportName": "Název souboru",
+  "editor.exportSaved": "{name} uloženo",
+  "editor.exportDownloaded": "{name} staženo"
 }

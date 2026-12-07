@@ -167,5 +167,8 @@
   "settings.vimMode": "Mod Vim",
   "editor.import": "Importă din fișier",
   "editor.export": "Exportă în fișier",
-  "editor.importError": "Fișierul nu a putut fi deschis."
+  "editor.importError": "Fișierul nu a putut fi deschis.",
+  "editor.exportName": "Nume fișier",
+  "editor.exportSaved": "{name} salvat",
+  "editor.exportDownloaded": "{name} descărcat"
 }

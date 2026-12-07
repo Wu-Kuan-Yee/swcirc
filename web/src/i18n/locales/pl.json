@@ -167,5 +167,8 @@
   "settings.vimMode": "Tryb Vim",
   "editor.import": "Importuj z pliku",
   "editor.export": "Eksportuj do pliku",
-  "editor.importError": "Nie udało się otworzyć pliku."
+  "editor.importError": "Nie udało się otworzyć pliku.",
+  "editor.exportName": "Nazwa pliku",
+  "editor.exportSaved": "Zapisano {name}",
+  "editor.exportDownloaded": "Pobrano {name}"
 }

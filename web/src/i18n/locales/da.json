@@ -167,5 +167,8 @@
   "settings.vimMode": "Vim-tilstand",
   "editor.import": "Importér fra fil",
   "editor.export": "Eksportér til fil",
-  "editor.importError": "Kunne ikke åbne filen."
+  "editor.importError": "Kunne ikke åbne filen.",
+  "editor.exportName": "Filnavn",
+  "editor.exportSaved": "{name} gemt",
+  "editor.exportDownloaded": "{name} downloadet"
 }

@@ -167,5 +167,8 @@
   "settings.vimMode": "Vim-läge",
   "editor.import": "Importera från fil",
   "editor.export": "Exportera till fil",
-  "editor.importError": "Det gick inte att öppna filen."
+  "editor.importError": "Det gick inte att öppna filen.",
+  "editor.exportName": "Filnamn",
+  "editor.exportSaved": "{name} sparad",
+  "editor.exportDownloaded": "{name} nedladdad"
 }

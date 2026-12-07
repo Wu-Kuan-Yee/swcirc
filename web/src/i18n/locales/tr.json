@@ -167,5 +167,8 @@
   "settings.vimMode": "Vim modu",
   "editor.import": "Dosyadan içe aktar",
   "editor.export": "Dosyaya dışa aktar",
-  "editor.importError": "Dosya açılamadı."
+  "editor.importError": "Dosya açılamadı.",
+  "editor.exportName": "Dosya adı",
+  "editor.exportSaved": "{name} kaydedildi",
+  "editor.exportDownloaded": "{name} indirildi"
 }

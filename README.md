@@ -59,7 +59,9 @@ connection table, wire the parts up, done.
 - **Vim mode and file workflows**: optional modal editing (normal, insert,
   visual) with counts and common motions/operators, toggled from the toolbar or
   Settings. Import a design from a local file or drag one onto the editor, and
-  export the current source under its original or a sensible default file name.
+  export the current source through the native save dialog (desktop) or the
+  browser's save picker/download flow, using the original or a sensible default
+  file name.
   Settings also includes an About swcirc page with version and license details.
 - **Built-in tutorial**: a multi-page, fully offline guide that starts from a
   single inverter and covers expressions, shared outputs, registers vs latches,
