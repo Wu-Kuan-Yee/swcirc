@@ -163,5 +163,9 @@
   "settings.commentContinuation": "Megjegyzés folytatása Enterrel",
   "settings.autoIndent": "Automatikus behúzás",
   "settings.autoClose": "Zárójelek automatikus bezárása",
-  "settings.reset": "Alapértékek visszaállítása"
+  "settings.reset": "Alapértékek visszaállítása",
+  "settings.vimMode": "Vim mód",
+  "editor.import": "Importálás fájlból",
+  "editor.export": "Exportálás fájlba",
+  "editor.importError": "A fájl nem nyitható meg."
 }

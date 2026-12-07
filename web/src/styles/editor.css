@@ -396,3 +396,103 @@
     gap: 10px;
   }
 }
+
+/* ------------------------------------------------------- editor file actions */
+
+.file-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.editor-tool-button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--muted);
+}
+
+.editor-tool-button:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.editor-tool-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.editor-file-input[hidden] {
+  display: none;
+}
+
+.editor-body.is-dragover {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent-soft);
+}
+
+/* --------------------------------------------------------------- Vim mode */
+
+.vim-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.vim-toggle:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.vim-toggle-input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.vim-status {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.vim-status[hidden] {
+  display: none;
+}
+
+/* ---------------------------------------------------------- settings: about */
+
+.settings-section[data-section="about"] p {
+  margin: 8px 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 639px) {
+  .editor-toolbar .toolbar-actions {
+    width: 100%;
+  }
+
+  .editor-toolbar .examples-select {
+    flex: 1 1 7.5rem;
+    min-width: 0;
+    max-width: 7.5rem;
+  }
+}

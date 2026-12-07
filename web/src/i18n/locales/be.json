@@ -163,5 +163,9 @@
   "settings.commentContinuation": "Працягваць каментарыі па Enter",
   "settings.autoIndent": "Аўтаводступ",
   "settings.autoClose": "Аўтазакрыццё дужак",
-  "settings.reset": "Аднавіць прадвызначэнні"
+  "settings.reset": "Аднавіць прадвызначэнні",
+  "settings.vimMode": "Рэжым Vim",
+  "editor.import": "Імпарт з файла",
+  "editor.export": "Экспарт у файл",
+  "editor.importError": "Не ўдалося адкрыць файл."
 }

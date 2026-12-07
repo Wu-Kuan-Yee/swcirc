@@ -163,5 +163,9 @@
   "settings.commentContinuation": "Continuar comentarios al pulsar Intro",
   "settings.autoIndent": "Sangría automática",
   "settings.autoClose": "Cerrar paréntesis automáticamente",
-  "settings.reset": "Restablecer valores"
+  "settings.reset": "Restablecer valores",
+  "settings.vimMode": "Modo Vim",
+  "editor.import": "Importar desde archivo",
+  "editor.export": "Exportar a archivo",
+  "editor.importError": "No se pudo abrir ese archivo."
 }

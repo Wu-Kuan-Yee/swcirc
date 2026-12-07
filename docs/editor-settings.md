@@ -12,6 +12,7 @@ survives restarts. The **Reset to defaults** button restores the values below.
 | Editor | Font size | 14 px | Editor font size (mobile uses at least 16 px to avoid zoom) |
 | Highlighting | Syntax highlighting | on | Token coloring for the design language |
 | Highlighting | Color scheme | Automatic | `Automatic` follows the application theme; `Solarized`, `Monokai` and `High contrast` are fixed palettes |
+| Behavior | Vim mode | off | Modal normal/insert/visual editing; also available as a checkbox in the editor toolbar |
 | Behavior | Continue comments on Enter | on | A new line after `# ...` / `// ...` starts with the same prefix |
 | Behavior | Auto indent | on | Enter keeps the indentation of the current line |
 | Behavior | Auto-close parentheses | on | Typing `(` inserts `()` with the caret inside; typing `)` over the inserted one moves past it |
@@ -23,3 +24,32 @@ undo/redo shortcuts continue to work for ordinary typing.
 
 The visual theme is separate from the highlighting scheme on purpose: the
 application can be light while the editor uses Monokai, or vice versa.
+
+## Vim mode
+
+The toolbar **Vim** checkbox and the Settings row enable the same option. In
+normal mode the editor supports the common subset of Vim:
+
+- motions `h j k l w b e 0 ^ $ gg G` and numeric counts;
+- insert commands `i a I A o O`, with `Escape` returning to normal mode;
+- edits `x X ~ dd D dw d0 d$ cc C cw s p P r<char> yy yw y$`;
+- visual mode with `v` and `V`, the same motions, and `d`, `y`, `c`.
+
+The footer shows `-- NORMAL --`, `-- INSERT --`, `-- VISUAL --` or `-- V-LINE --`.
+This is deliberately a lightweight modal layer, not a full Vim implementation:
+macros, search, multiple named registers and Vim's own undo tree are not
+included; browser shortcuts with Ctrl/Command/Alt are left alone.
+
+## File actions
+
+The editor toolbar has import and export buttons:
+
+- **Import** reads a local text file as UTF-8 (up to 2 MiB) into the editor. Use
+  the button or drag a file onto the code area. Imported files are not
+  auto-synthesised; press Synthesize when ready.
+- **Export** downloads the current source as a text file. The file name is the
+  name of the imported or example file when known, otherwise `design.swcirc`;
+  a missing extension gets `.swcirc`. Export is disabled while the editor is
+  empty.
+- The IDE-style Settings dialog has an **About swcirc** section with the version,
+  description and license.

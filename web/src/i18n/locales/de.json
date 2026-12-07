@@ -163,5 +163,9 @@
   "settings.commentContinuation": "Kommentare bei Enter fortsetzen",
   "settings.autoIndent": "Automatischer Einzug",
   "settings.autoClose": "Klammern automatisch schließen",
-  "settings.reset": "Auf Standard zurücksetzen"
+  "settings.reset": "Auf Standard zurücksetzen",
+  "settings.vimMode": "Vim-Modus",
+  "editor.import": "Aus Datei importieren",
+  "editor.export": "In Datei exportieren",
+  "editor.importError": "Diese Datei konnte nicht geöffnet werden."
 }

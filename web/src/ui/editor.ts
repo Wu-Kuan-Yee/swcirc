@@ -4,8 +4,9 @@
 import { EXAMPLES } from "../examples";
 import { t } from "../i18n";
 import type { EditorSettings } from "../settings";
-import { el } from "./dom";
+import { el, svgEl } from "./dom";
 import { tokenizeLine } from "./highlight";
+import { VimEngine, type VimHost, type VimMode } from "./vim";
 
 export interface EditorActions {
   /** Called whenever the draft changes (typing, Tab, example load, clear). */
@@ -13,6 +14,8 @@ export interface EditorActions {
   onSynthesize(): void;
   onLoadExample(id: string): void;
   onClear(): void;
+  /** The main-interface Vim checkbox changed. */
+  onVimModeChange(enabled: boolean): void;
 }
 
 export interface EditorView {
@@ -24,9 +27,36 @@ export interface EditorView {
   setBusy(busy: boolean): void;
   setEnabled(enabled: boolean): void;
   /** Remember the last loaded example so it can be restored after edits. */
-  markExampleSource(source: string): void;
+  markExampleSource(source: string, fileName?: string): void;
   /** Apply editor preferences immediately. */
   applySettings(settings: EditorSettings): void;
+}
+
+function fileIcon(kind: "import" | "export"): SVGSVGElement {
+  return svgEl(
+    "svg",
+    {
+      class: "icon",
+      attrs: {
+        viewBox: "0 0 24 24",
+        width: 18,
+        height: 18,
+        "aria-hidden": "true",
+        focusable: "false",
+      },
+    },
+    kind === "import"
+      ? [
+          svgEl("path", { attrs: { d: "M12 3v12" } }),
+          svgEl("path", { attrs: { d: "M7 10l5 5 5-5" } }),
+          svgEl("path", { attrs: { d: "M4 20h16" } }),
+        ]
+      : [
+          svgEl("path", { attrs: { d: "M12 15V3" } }),
+          svgEl("path", { attrs: { d: "M7 8l5-5 5 5" } }),
+          svgEl("path", { attrs: { d: "M4 20h16" } }),
+        ],
+  );
 }
 
 export function createEditor(
@@ -65,6 +95,10 @@ export function createEditor(
     class: "line-column",
     attrs: { "aria-live": "off" },
   });
+  const vimStatus = el("span", {
+    class: "vim-status",
+    attrs: { hidden: "", "aria-live": "polite" },
+  });
 
   const examplesSelect = el("select", {
     class: "control examples-select",
@@ -100,6 +134,60 @@ export function createEditor(
   clearButton.addEventListener("click", () => {
     actions.onClear();
     textarea.focus();
+  });
+
+  // File actions: import a design from disk, export the current source, and a
+  // compact Vim mode checkbox mirroring the corresponding setting.
+  const fileInput = el("input", {
+    class: "editor-file-input",
+    attrs: { type: "file", hidden: "" },
+  });
+  const importButton = el(
+    "button",
+    {
+      class: "icon-button editor-tool-button",
+      attrs: {
+        type: "button",
+        "data-i18n-aria-label": "editor.import",
+        "data-i18n-title": "editor.import",
+      },
+    },
+    [fileIcon("import")],
+  );
+  const exportButton = el(
+    "button",
+    {
+      class: "icon-button editor-tool-button",
+      attrs: {
+        type: "button",
+        "data-i18n-aria-label": "editor.export",
+        "data-i18n-title": "editor.export",
+      },
+    },
+    [fileIcon("export")],
+  );
+  const fileActions = el("div", { class: "file-actions" }, [
+    importButton,
+    exportButton,
+    fileInput,
+  ]);
+  let currentFileName: string | null = null;
+
+  const vimCheckbox = el("input", {
+    class: "vim-toggle-input",
+    attrs: {
+      type: "checkbox",
+      "aria-label": t("settings.vimMode"),
+      title: t("settings.vimMode"),
+    },
+  });
+  vimCheckbox.checked = settings.vimMode;
+  const vimToggle = el("label", {
+    class: "vim-toggle",
+    attrs: { title: t("settings.vimMode") },
+  }, [vimCheckbox, el("span", { text: "Vim" })]);
+  vimCheckbox.addEventListener("change", () => {
+    actions.onVimModeChange(vimCheckbox.checked);
   });
 
   // Restoring a loaded example is possible even after its text has been
@@ -151,6 +239,8 @@ export function createEditor(
     text: t("editor.shortcut"),
   });
 
+  const editorBody = el("div", { class: "editor-body" }, [shell]);
+
   const element = el("section", {
     class: "pane editor-pane",
     attrs: { id: "design-pane", "aria-labelledby": "design-heading" },
@@ -170,13 +260,15 @@ export function createEditor(
       }),
       el("div", { class: "toolbar-actions" }, [
         examplesSelect,
+        fileActions,
+        vimToggle,
         restoreButton,
         clearButton,
       ]),
     ]),
-    el("div", { class: "editor-body" }, [shell]),
+    editorBody,
     el("div", { class: "editor-footer" }, [
-      el("div", { class: "editor-status" }, [lineColumn, shortcut]),
+      el("div", { class: "editor-status" }, [lineColumn, vimStatus, shortcut]),
       synthesizeButton,
     ]),
   ]);
@@ -197,9 +289,86 @@ export function createEditor(
       textarea.setSelectionRange(caret, caret);
     }
     updateIndicator();
+    refreshRestore();
+    refreshExport();
     scheduleRender();
     actions.onSourceChange(value);
   };
+
+  const refreshExport = (): void => {
+    exportButton.disabled = textarea.value.length === 0;
+  };
+
+  const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
+
+  async function importFile(file: File): Promise<void> {
+    if (file.size > MAX_IMPORT_BYTES) {
+      window.alert(t("editor.importError"));
+      return;
+    }
+    try {
+      const text = (await file.text()).replace(/^\uFEFF/, "");
+      loadedExampleSource = null;
+      currentFileName = file.name.length > 0 ? file.name : null;
+      textarea.value = text;
+      textarea.setSelectionRange(0, 0);
+      updateIndicator();
+      refreshRestore();
+      refreshExport();
+      scheduleRender();
+      actions.onSourceChange(text);
+      textarea.focus();
+    } catch {
+      window.alert(t("editor.importError"));
+    }
+  }
+
+  const exportFileName = (): string => {
+    let name = currentFileName?.trim() || "design.swcirc";
+    name = name.replace(/[\\/:*?"<>|]+/g, "_");
+    if (name.length === 0) name = "design.swcirc";
+    if (!/\.[A-Za-z0-9]+$/.test(name)) name += ".swcirc";
+    return name;
+  };
+
+  const exportSource = (): void => {
+    const blob = new Blob([textarea.value], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = exportFileName();
+    anchor.rel = "noopener";
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  importButton.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", () => {
+    const file = fileInput.files?.[0];
+    fileInput.value = "";
+    if (file) void importFile(file);
+  });
+  exportButton.addEventListener("click", exportSource);
+
+  const handleDragOver = (event: DragEvent): void => {
+    if (!event.dataTransfer?.types.includes("Files")) return;
+    event.preventDefault();
+    editorBody.classList.add("is-dragover");
+  };
+  const handleDragLeave = (): void => {
+    editorBody.classList.remove("is-dragover");
+  };
+  const handleDrop = (event: DragEvent): void => {
+    event.preventDefault();
+    editorBody.classList.remove("is-dragover");
+    const file = event.dataTransfer?.files?.[0];
+    if (file) void importFile(file);
+  };
+  editorBody.addEventListener("dragover", handleDragOver);
+  editorBody.addEventListener("dragleave", handleDragLeave);
+  editorBody.addEventListener("drop", handleDrop);
 
   // --------------------------------------------------------------- rendering
 
@@ -272,6 +441,7 @@ export function createEditor(
   textarea.addEventListener("input", () => {
     updateIndicator();
     refreshRestore();
+    refreshExport();
     scheduleRender();
     actions.onSourceChange(textarea.value);
   });
@@ -290,6 +460,59 @@ export function createEditor(
     window.addEventListener("resize", scheduleRender);
   }
 
+  // ------------------------------------------------------------------- Vim
+
+  let vim: VimEngine | null = null;
+  let vimActive = false;
+
+  const showVimStatus = (mode: VimMode | null): void => {
+    if (mode === null) {
+      vimStatus.hidden = true;
+      delete shell.dataset.vimMode;
+      return;
+    }
+    const labels: Record<VimMode, string> = {
+      normal: "NORMAL",
+      insert: "INSERT",
+      visual: "VISUAL",
+      "visual-line": "V-LINE",
+    };
+    vimStatus.hidden = false;
+    vimStatus.textContent = `-- ${labels[mode]} --`;
+    shell.dataset.vimMode = mode;
+  };
+
+  const vimHost: VimHost = {
+    text: () => textarea.value,
+    caret: () => textarea.selectionStart ?? 0,
+    selection: () => ({
+      start: textarea.selectionStart ?? 0,
+      end: textarea.selectionEnd ?? textarea.selectionStart ?? 0,
+    }),
+    select: (start: number, end = start) => {
+      textarea.focus();
+      textarea.setSelectionRange(start, end);
+      updateIndicator();
+    },
+    commit: (value: string, start: number, end = start) => {
+      textarea.value = value;
+      textarea.setSelectionRange(start, end);
+      updateIndicator();
+      refreshRestore();
+      refreshExport();
+      scheduleRender();
+      actions.onSourceChange(value);
+    },
+    setMode: (mode: VimMode) => {
+      showVimStatus(mode);
+    },
+  };
+
+  const ensureVim = (): VimEngine => {
+    vim ??= new VimEngine(vimHost);
+    return vim;
+  };
+
   // ------------------------------------------------------- keyboard behaviour
 
   /** Current line indentation and the prefix to insert after a newline. */
@@ -305,6 +528,7 @@ export function createEditor(
   };
 
   textarea.addEventListener("keydown", (event) => {
+    if (vimActive && ensureVim().handleKeydown(event)) return;
     if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
     const value = textarea.value;
     const start = textarea.selectionStart ?? 0;
@@ -418,6 +642,16 @@ export function createEditor(
 
   const applySettings = (next: EditorSettings): void => {
     settings = { ...next };
+    vimCheckbox.checked = settings.vimMode;
+    if (settings.vimMode !== vimActive) {
+      vimActive = settings.vimMode;
+      if (vimActive) {
+        ensureVim().enable();
+      } else {
+        vim?.disable();
+        showVimStatus(null);
+      }
+    }
     shell.dataset.lineNumbers = String(settings.lineNumbers);
     shell.dataset.wordWrap = String(settings.wordWrap);
     shell.dataset.highlighting = String(settings.syntaxHighlighting);
@@ -449,6 +683,7 @@ export function createEditor(
   };
 
   applySettings(settings);
+  refreshExport();
   window.requestAnimationFrame(renderNow);
 
   return {
@@ -459,6 +694,7 @@ export function createEditor(
       textarea.setSelectionRange(0, 0);
       updateIndicator();
       refreshRestore();
+      refreshExport();
       scheduleRender();
     },
     focus(): void {
@@ -467,8 +703,9 @@ export function createEditor(
     updateIndicator,
     setBusy,
     setEnabled,
-    markExampleSource(source: string): void {
+    markExampleSource(source: string, fileName?: string): void {
       loadedExampleSource = source;
+      if (fileName) currentFileName = fileName;
       refreshRestore();
     },
     applySettings,

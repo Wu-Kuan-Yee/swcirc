@@ -56,6 +56,11 @@ connection table, wire the parts up, done.
   continuation on Enter, automatic indentation, parenthesis completion, and
   configurable tab/font sizes. Preferences apply immediately, persist locally,
   and have sensible defaults (line numbers and highlighting on, wrapping off).
+- **Vim mode and file workflows**: optional modal editing (normal, insert,
+  visual) with counts and common motions/operators, toggled from the toolbar or
+  Settings. Import a design from a local file or drag one onto the editor, and
+  export the current source under its original or a sensible default file name.
+  Settings also includes an About swcirc page with version and license details.
 - **Built-in tutorial**: a multi-page, fully offline guide that starts from a
   single inverter and covers expressions, shared outputs, registers vs latches,
   constraints and reading the generated netlist, translated into all 32
@@ -138,7 +143,7 @@ continuation, auto indent, parenthesis completion, and tab/font size. Every
 option applies immediately and is remembered on the device; see
 [docs/editor-settings.md](docs/editor-settings.md).
 
-![Editor settings dialog with the highlighting scheme selector](docs/images/settings.png)
+![Editor settings dialog showing Vim mode and editor behaviour options](docs/images/settings.png)
 
 ## How it works
 

@@ -163,5 +163,9 @@
   "settings.commentContinuation": "Lanjutkan komentar saat Enter",
   "settings.autoIndent": "Indentasi otomatis",
   "settings.autoClose": "Tutup kurung otomatis",
-  "settings.reset": "Kembalikan default"
+  "settings.reset": "Kembalikan default",
+  "settings.vimMode": "Mode Vim",
+  "editor.import": "Impor dari file",
+  "editor.export": "Ekspor ke file",
+  "editor.importError": "File itu tidak dapat dibuka."
 }

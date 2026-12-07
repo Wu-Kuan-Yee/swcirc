@@ -5,7 +5,7 @@
 // state lives in this module so views can be rebuilt without losing the
 // editor's draft (which the textarea owns while the user types).
 
-import { EXAMPLES, defaultExampleSource, migrateLegacySource } from "./examples";
+import { DEFAULT_EXAMPLE_ID, EXAMPLES, defaultExampleSource, migrateLegacySource } from "./examples";
 import { setLanguageChoice, t } from "./i18n";
 import type { AppState, MobileView, TabId } from "./state";
 import { translateDocument, translateDom } from "./ui/translate";
@@ -23,9 +23,14 @@ import { createResultView } from "./ui/result";
 import { announce } from "./ui/status";
 import { clear, el } from "./ui/dom";
 import { loadSource, saveSource } from "./utils/storage";
-import { getExplicitTheme, setExplicitTheme, type ThemeChoice } from "./utils/theme";
+import {
+  applyTheme,
+  getExplicitTheme,
+  onSystemThemeChange,
+  setExplicitTheme,
+  type ThemeChoice,
+} from "./utils/theme";
 import { loadSettings, saveSettings, type EditorSettings } from "./settings";
-import { applyTheme, onSystemThemeChange } from "./utils/theme";
 import type { SynthesisEngine } from "./wasm";
 import { DEFAULT_OPTIONS, loadEngine } from "./wasm";
 import type { SynthesisResult } from "./types";
@@ -181,6 +186,7 @@ export function startApp(): void {
         },
         onLoadExample: loadExample,
         onClear: clearEditor,
+        onVimModeChange: handleVimModeChange,
       },
       editorSettings,
     );
@@ -217,16 +223,13 @@ export function startApp(): void {
     const help = createHelpDialog(() => state.version);
     const settings = createSettingsDialog({
       getSettings: () => editorSettings,
-      onChange: (next) => {
-        Object.assign(editorSettings, next);
-        saveSettings(editorSettings);
-        refs.editor.applySettings(editorSettings);
-      },
+      onChange: applyEditorSettings,
       getThemeChoice: (): ThemeChoice => {
         const explicit = getExplicitTheme();
         return explicit ?? "auto";
       },
       onThemeChoice: handleThemeChoice,
+      getVersion: () => state.version,
     });
 
     root.append(
@@ -273,6 +276,17 @@ export function startApp(): void {
     refs.settings.refresh();
   }
 
+  function applyEditorSettings(next: EditorSettings): void {
+    Object.assign(editorSettings, next);
+    saveSettings(editorSettings);
+    refs.editor.applySettings(editorSettings);
+  }
+
+  function handleVimModeChange(enabled: boolean): void {
+    applyEditorSettings({ ...editorSettings, vimMode: enabled });
+    refs.settings.refresh();
+  }
+
   function handleSourceChange(source: string): void {
     state.source = source;
     scheduleSave();
@@ -295,7 +309,7 @@ export function startApp(): void {
     if (!example) return;
     state.source = example.source;
     refs.editor.setSource(example.source);
-    refs.editor.markExampleSource(example.source);
+    refs.editor.markExampleSource(example.source, `${example.id}.swcirc`);
     saveSource(state.source);
     refs.editor.focus();
   }
@@ -440,7 +454,7 @@ export function startApp(): void {
     const migrated = stored === null ? null : migrateLegacySource(stored);
     state.source = migrated === null ? defaultExampleSource() : migrated.source;
     refs.editor.setSource(state.source);
-    refs.editor.markExampleSource(defaultExampleSource());
+    refs.editor.markExampleSource(defaultExampleSource(), `${DEFAULT_EXAMPLE_ID}.swcirc`);
     if (migrated !== null && migrated.changed) {
       // Keep the upgrade transparent: a draft saved with the old trigger names
       // is rewritten once instead of failing to parse.

@@ -163,5 +163,9 @@
   "settings.commentContinuation": "Opmerkingen doorgaan bij Enter",
   "settings.autoIndent": "Automatische inspringing",
   "settings.autoClose": "Haakjes automatisch sluiten",
-  "settings.reset": "Standaardwaarden herstellen"
+  "settings.reset": "Standaardwaarden herstellen",
+  "settings.vimMode": "Vim-modus",
+  "editor.import": "Importeren uit bestand",
+  "editor.export": "Exporteren naar bestand",
+  "editor.importError": "Kan dat bestand niet openen."
 }

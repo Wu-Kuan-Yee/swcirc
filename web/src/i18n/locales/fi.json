@@ -163,5 +163,9 @@
   "settings.commentContinuation": "Jatka kommentteja Enterillä",
   "settings.autoIndent": "Automaattinen sisennys",
   "settings.autoClose": "Sulje sulut automaattisesti",
-  "settings.reset": "Palauta oletukset"
+  "settings.reset": "Palauta oletukset",
+  "settings.vimMode": "Vim-tila",
+  "editor.import": "Tuo tiedostosta",
+  "editor.export": "Vie tiedostoon",
+  "editor.importError": "Tiedostoa ei voitu avata."
 }

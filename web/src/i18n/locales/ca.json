@@ -163,5 +163,9 @@
   "settings.commentContinuation": "Continua els comentaris amb Enter",
   "settings.autoIndent": "Sagnia automàtica",
   "settings.autoClose": "Tancament automàtic de parèntesis",
-  "settings.reset": "Restaura els valors predeterminats"
+  "settings.reset": "Restaura els valors predeterminats",
+  "settings.vimMode": "Mode Vim",
+  "editor.import": "Importa des d'un fitxer",
+  "editor.export": "Exporta a un fitxer",
+  "editor.importError": "No s'ha pogut obrir aquest fitxer."
 }

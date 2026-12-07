@@ -163,5 +163,9 @@
   "settings.commentContinuation": "Daŭrigi komentojn per Enter",
   "settings.autoIndent": "Aŭtomata deŝovo",
   "settings.autoClose": "Aŭtomata fermo de krampoj",
-  "settings.reset": "Restarigi defaŭltojn"
+  "settings.reset": "Restarigi defaŭltojn",
+  "settings.vimMode": "Vim-reĝimo",
+  "editor.import": "Importi el dosiero",
+  "editor.export": "Eksporti al dosiero",
+  "editor.importError": "Ne eblis malfermi tiun dosieron."
 }

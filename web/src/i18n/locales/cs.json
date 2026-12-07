@@ -163,5 +163,9 @@
   "settings.commentContinuation": "Pokračovat v komentáři po Enteru",
   "settings.autoIndent": "Automatické odsazení",
   "settings.autoClose": "Automatické zavírání závorek",
-  "settings.reset": "Obnovit výchozí"
+  "settings.reset": "Obnovit výchozí",
+  "settings.vimMode": "Režim Vim",
+  "editor.import": "Importovat ze souboru",
+  "editor.export": "Exportovat do souboru",
+  "editor.importError": "Soubor se nepodařilo otevřít."
 }

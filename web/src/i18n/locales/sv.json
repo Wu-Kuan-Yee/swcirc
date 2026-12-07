@@ -163,5 +163,9 @@
   "settings.commentContinuation": "Fortsätt kommentarer vid Enter",
   "settings.autoIndent": "Automatisk indrag",
   "settings.autoClose": "Stäng parenteser automatiskt",
-  "settings.reset": "Återställ standard"
+  "settings.reset": "Återställ standard",
+  "settings.vimMode": "Vim-läge",
+  "editor.import": "Importera från fil",
+  "editor.export": "Exportera till fil",
+  "editor.importError": "Det gick inte att öppna filen."
 }

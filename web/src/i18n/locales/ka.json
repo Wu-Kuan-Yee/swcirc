@@ -163,5 +163,9 @@
   "settings.commentContinuation": "კომენტარების გაგრძელება Enter-ით",
   "settings.autoIndent": "ავტომატური აბზაცი",
   "settings.autoClose": "ფრჩხილების ავტომატური დახურვა",
-  "settings.reset": "ნაგულისხმევზე დაბრუნება"
+  "settings.reset": "ნაგულისხმევზე დაბრუნება",
+  "settings.vimMode": "Vim რეჟიმი",
+  "editor.import": "ფაილიდან იმპორტი",
+  "editor.export": "ფაილში ექსპორტი",
+  "editor.importError": "ფაილის გახსნა ვერ მოხერხდა."
 }

@@ -163,5 +163,9 @@
   "settings.commentContinuation": "Continua i commenti con Invio",
   "settings.autoIndent": "Rientro automatico",
   "settings.autoClose": "Chiusura automatica delle parentesi",
-  "settings.reset": "Ripristina predefiniti"
+  "settings.reset": "Ripristina predefiniti",
+  "settings.vimMode": "Modalità Vim",
+  "editor.import": "Importa da file",
+  "editor.export": "Esporta su file",
+  "editor.importError": "Impossibile aprire il file."
 }

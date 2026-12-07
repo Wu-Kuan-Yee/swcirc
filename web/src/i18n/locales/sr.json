@@ -163,5 +163,9 @@
   "settings.commentContinuation": "Настави коментаре на Enter",
   "settings.autoIndent": "Аутоматско увлачење",
   "settings.autoClose": "Аутоматско затварање заграда",
-  "settings.reset": "Врати на подразумевано"
+  "settings.reset": "Врати на подразумевано",
+  "settings.vimMode": "Vim режим",
+  "editor.import": "Увоз из датотеке",
+  "editor.export": "Извоз у датотеку",
+  "editor.importError": "Датотека није могла бити отворена."
 }

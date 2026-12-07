@@ -163,5 +163,9 @@
   "settings.commentContinuation": "Enter ile yorumları sürdür",
   "settings.autoIndent": "Otomatik girinti",
   "settings.autoClose": "Parantezleri otomatik kapat",
-  "settings.reset": "Varsayılanlara sıfırla"
+  "settings.reset": "Varsayılanlara sıfırla",
+  "settings.vimMode": "Vim modu",
+  "editor.import": "Dosyadan içe aktar",
+  "editor.export": "Dosyaya dışa aktar",
+  "editor.importError": "Dosya açılamadı."
 }

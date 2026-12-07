@@ -163,5 +163,9 @@
   "settings.commentContinuation": "Continuar comentários com Enter",
   "settings.autoIndent": "Indentação automática",
   "settings.autoClose": "Fechar parênteses automaticamente",
-  "settings.reset": "Repor predefinições"
+  "settings.reset": "Repor predefinições",
+  "settings.vimMode": "Modo Vim",
+  "editor.import": "Importar de ficheiro",
+  "editor.export": "Exportar para ficheiro",
+  "editor.importError": "Não foi possível abrir esse ficheiro."
 }

@@ -163,5 +163,9 @@
   "settings.commentContinuation": "Συνέχιση σχολίων με Enter",
   "settings.autoIndent": "Αυτόματη εσοχή",
   "settings.autoClose": "Αυτόματο κλείσιμο παρενθέσεων",
-  "settings.reset": "Επαναφορά προεπιλογών"
+  "settings.reset": "Επαναφορά προεπιλογών",
+  "settings.vimMode": "Λειτουργία Vim",
+  "editor.import": "Εισαγωγή από αρχείο",
+  "editor.export": "Εξαγωγή σε αρχείο",
+  "editor.importError": "Δεν ήταν δυνατό το άνοιγμα του αρχείου."
 }

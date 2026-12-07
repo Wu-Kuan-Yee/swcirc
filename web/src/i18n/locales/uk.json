@@ -163,5 +163,9 @@
   "settings.commentContinuation": "Продовжувати коментарі на Enter",
   "settings.autoIndent": "Автовідступ",
   "settings.autoClose": "Автозакриття дужок",
-  "settings.reset": "Скинути до типових"
+  "settings.reset": "Скинути до типових",
+  "settings.vimMode": "Режим Vim",
+  "editor.import": "Імпорт із файлу",
+  "editor.export": "Експорт у файл",
+  "editor.importError": "Не вдалося відкрити файл."
 }

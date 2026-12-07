@@ -163,5 +163,9 @@
   "settings.commentContinuation": "按 Enter 時延續註解",
   "settings.autoIndent": "自動縮排",
   "settings.autoClose": "自動補齊括號",
-  "settings.reset": "回復預設值"
+  "settings.reset": "回復預設值",
+  "settings.vimMode": "Vim 模式",
+  "editor.import": "從檔案匯入",
+  "editor.export": "匯出至檔案",
+  "editor.importError": "無法開啟該檔案。"
 }

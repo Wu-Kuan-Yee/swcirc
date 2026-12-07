@@ -19,6 +19,7 @@ export interface SettingsDialogOptions {
   onChange(settings: EditorSettings): void;
   getThemeChoice(): ThemeChoice;
   onThemeChoice(choice: ThemeChoice): void;
+  getVersion(): string;
 }
 
 export interface SettingsDialog {
@@ -37,6 +38,7 @@ const SECTIONS: readonly Section[] = [
   { id: "highlighting", titleKey: "settings.section.highlighting" },
   { id: "behavior", titleKey: "settings.section.behavior" },
   { id: "appearance", titleKey: "settings.section.appearance" },
+  { id: "about", titleKey: "about.title" },
 ];
 
 function closeIcon(): SVGSVGElement {
@@ -115,6 +117,7 @@ export function createSettingsDialog(options: SettingsDialogOptions): SettingsDi
   const commentContinuation = switchControl();
   const autoIndent = switchControl();
   const autoClose = switchControl();
+  const vimMode = switchControl();
 
   const tabSize = selectControl(
     SETTINGS_OPTIONS.tabSizes.map((size) => ({ value: String(size), label: `${size}` })),
@@ -153,6 +156,7 @@ export function createSettingsDialog(options: SettingsDialogOptions): SettingsDi
     "section",
     { class: "settings-section", attrs: { "data-section": "behavior" } },
     [
+      settingRow("settings.vimMode", vimMode),
       settingRow("settings.commentContinuation", commentContinuation),
       settingRow("settings.autoIndent", autoIndent),
       settingRow("settings.autoClose", autoClose),
@@ -163,7 +167,27 @@ export function createSettingsDialog(options: SettingsDialogOptions): SettingsDi
     { class: "settings-section", attrs: { "data-section": "appearance" } },
     [settingRow("header.theme", theme)],
   );
-  const sections = [sectionEditor, sectionHighlighting, sectionBehavior, sectionAppearance];
+  const aboutVersion = el("p", { class: "about-version" });
+  const sectionAbout = el(
+    "section",
+    { class: "settings-section", attrs: { "data-section": "about" } },
+    [
+      el("h3", { attrs: { "data-i18n": "about.title" }, text: t("about.title") }),
+      el("p", {
+        attrs: { "data-i18n": "about.description" },
+        text: t("about.description"),
+      }),
+      el("p", { attrs: { "data-i18n": "about.license" }, text: t("about.license") }),
+      aboutVersion,
+    ],
+  );
+  const sections = [
+    sectionEditor,
+    sectionHighlighting,
+    sectionBehavior,
+    sectionAppearance,
+    sectionAbout,
+  ];
 
   const content = el("div", { class: "settings-content" }, sections);
   const note = el("p", {
@@ -204,6 +228,9 @@ export function createSettingsDialog(options: SettingsDialogOptions): SettingsDi
     for (const section of sections) {
       section.hidden = section.dataset.section !== id;
     }
+    // The "saved on this device" footer belongs to the preference sections,
+    // not to the About page.
+    note.hidden = id === "about";
     for (const [buttonId, button] of navButtons) {
       button.setAttribute("aria-current", buttonId === id ? "page" : "false");
     }
@@ -218,6 +245,7 @@ export function createSettingsDialog(options: SettingsDialogOptions): SettingsDi
     commentContinuation: commentContinuation.checked,
     autoIndent: autoIndent.checked,
     autoCloseBrackets: autoClose.checked,
+    vimMode: vimMode.checked,
     tabSize: Number(tabSize.value) as TabSize,
     fontSize: Number(fontSize.value) as FontSize,
   });
@@ -230,6 +258,7 @@ export function createSettingsDialog(options: SettingsDialogOptions): SettingsDi
     commentContinuation.checked = settings.commentContinuation;
     autoIndent.checked = settings.autoIndent;
     autoClose.checked = settings.autoCloseBrackets;
+    vimMode.checked = settings.vimMode;
     tabSize.value = String(settings.tabSize);
     fontSize.value = String(settings.fontSize);
     scheme.value = settings.colorScheme;
@@ -247,6 +276,7 @@ export function createSettingsDialog(options: SettingsDialogOptions): SettingsDi
     commentContinuation,
     autoIndent,
     autoClose,
+    vimMode,
   ]) {
     control.addEventListener("change", commitSettings);
   }
@@ -264,6 +294,7 @@ export function createSettingsDialog(options: SettingsDialogOptions): SettingsDi
     commentContinuation.checked = DEFAULT_SETTINGS.commentContinuation;
     autoIndent.checked = DEFAULT_SETTINGS.autoIndent;
     autoClose.checked = DEFAULT_SETTINGS.autoCloseBrackets;
+    vimMode.checked = DEFAULT_SETTINGS.vimMode;
     tabSize.value = String(DEFAULT_SETTINGS.tabSize);
     fontSize.value = String(DEFAULT_SETTINGS.fontSize);
     scheme.value = DEFAULT_SETTINGS.colorScheme;
@@ -302,6 +333,7 @@ export function createSettingsDialog(options: SettingsDialogOptions): SettingsDi
   const refresh = (): void => {
     translateDom(dialog);
     syncControls();
+    aboutVersion.textContent = t("about.version", { version: options.getVersion() });
   };
 
   dialog.addEventListener("keydown", (event) => {

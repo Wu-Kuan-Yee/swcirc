@@ -163,5 +163,9 @@
   "settings.commentContinuation": "Continuă comentariile la Enter",
   "settings.autoIndent": "Indentare automată",
   "settings.autoClose": "Închidere automată a parantezelor",
-  "settings.reset": "Resetează la valori implicite"
+  "settings.reset": "Resetează la valori implicite",
+  "settings.vimMode": "Mod Vim",
+  "editor.import": "Importă din fișier",
+  "editor.export": "Exportă în fișier",
+  "editor.importError": "Fișierul nu a putut fi deschis."
 }

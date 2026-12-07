@@ -163,5 +163,9 @@
   "settings.commentContinuation": "Fortsæt kommentarer ved Enter",
   "settings.autoIndent": "Automatisk indrykning",
   "settings.autoClose": "Luk parenteser automatisk",
-  "settings.reset": "Gendan standard"
+  "settings.reset": "Gendan standard",
+  "settings.vimMode": "Vim-tilstand",
+  "editor.import": "Importér fra fil",
+  "editor.export": "Eksportér til fil",
+  "editor.importError": "Kunne ikke åbne filen."
 }

@@ -163,5 +163,9 @@
   "settings.commentContinuation": "Продолжать комментарии по Enter",
   "settings.autoIndent": "Автоотступ",
   "settings.autoClose": "Автозакрытие скобок",
-  "settings.reset": "Сбросить настройки"
+  "settings.reset": "Сбросить настройки",
+  "settings.vimMode": "Режим Vim",
+  "editor.import": "Импорт из файла",
+  "editor.export": "Экспорт в файл",
+  "editor.importError": "Не удалось открыть файл."
 }

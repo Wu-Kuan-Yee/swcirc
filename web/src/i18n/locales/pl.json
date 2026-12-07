@@ -163,5 +163,9 @@
   "settings.commentContinuation": "Kontynuuj komentarze po Enter",
   "settings.autoIndent": "Automatyczne wcięcie",
   "settings.autoClose": "Automatyczne zamykanie nawiasów",
-  "settings.reset": "Przywróć domyślne"
+  "settings.reset": "Przywróć domyślne",
+  "settings.vimMode": "Tryb Vim",
+  "editor.import": "Importuj z pliku",
+  "editor.export": "Eksportuj do pliku",
+  "editor.importError": "Nie udało się otworzyć pliku."
 }

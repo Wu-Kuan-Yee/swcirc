@@ -163,5 +163,9 @@
   "settings.commentContinuation": "Continue comments on Enter",
   "settings.autoIndent": "Auto indent",
   "settings.autoClose": "Auto-close parentheses",
-  "settings.reset": "Reset to defaults"
+  "settings.reset": "Reset to defaults",
+  "editor.import": "Import from file",
+  "editor.export": "Export to file",
+  "editor.importError": "Could not open that file.",
+  "settings.vimMode": "Vim mode"
 }

@@ -163,5 +163,9 @@
   "settings.commentContinuation": "Tiếp tục chú thích khi nhấn Enter",
   "settings.autoIndent": "Tự động thụt lề",
   "settings.autoClose": "Tự động đóng ngoặc",
-  "settings.reset": "Khôi phục mặc định"
+  "settings.reset": "Khôi phục mặc định",
+  "settings.vimMode": "Chế độ Vim",
+  "editor.import": "Nhập từ tệp",
+  "editor.export": "Xuất ra tệp",
+  "editor.importError": "Không thể mở tệp đó."
 }

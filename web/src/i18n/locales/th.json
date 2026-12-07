@@ -163,5 +163,9 @@
   "settings.commentContinuation": "ต่อความคิดเห็นเมื่อกด Enter",
   "settings.autoIndent": "เยื้องอัตโนมัติ",
   "settings.autoClose": "ปิดวงเล็บอัตโนมัติ",
-  "settings.reset": "คืนค่าเริ่มต้น"
+  "settings.reset": "คืนค่าเริ่มต้น",
+  "settings.vimMode": "โหมด Vim",
+  "editor.import": "นำเข้าจากไฟล์",
+  "editor.export": "ส่งออกเป็นไฟล์",
+  "editor.importError": "ไม่สามารถเปิดไฟล์นั้นได้"
 }

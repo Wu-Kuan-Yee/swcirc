@@ -22,6 +22,8 @@ export interface EditorSettings {
   autoIndent: boolean;
   /** Insert a matching `)` when typing `(`. */
   autoCloseBrackets: boolean;
+  /** Enable Vim-style modal key bindings. */
+  vimMode: boolean;
   tabSize: TabSize;
   fontSize: FontSize;
 }
@@ -34,6 +36,7 @@ export const DEFAULT_SETTINGS: EditorSettings = {
   commentContinuation: true,
   autoIndent: true,
   autoCloseBrackets: true,
+  vimMode: false,
   tabSize: 2,
   fontSize: 14,
 };
@@ -69,6 +72,7 @@ export function loadSettings(): EditorSettings {
     if (isBoolean(parsed.autoCloseBrackets)) {
       result.autoCloseBrackets = parsed.autoCloseBrackets;
     }
+    if (isBoolean(parsed.vimMode)) result.vimMode = parsed.vimMode;
     if (parsed.tabSize !== undefined && TAB_SIZES.includes(parsed.tabSize)) {
       result.tabSize = parsed.tabSize;
     }
@@ -96,6 +100,7 @@ export function settingsEqual(left: EditorSettings, right: EditorSettings): bool
     left.commentContinuation === right.commentContinuation &&
     left.autoIndent === right.autoIndent &&
     left.autoCloseBrackets === right.autoCloseBrackets &&
+    left.vimMode === right.vimMode &&
     left.tabSize === right.tabSize &&
     left.fontSize === right.fontSize
   );
