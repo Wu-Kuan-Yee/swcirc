@@ -69,7 +69,7 @@ impl Parser<'_> {
                         _ => {
                             return Err(self.error_at(
                                 &trigger_token,
-                                "unknown register trigger; expected rising or falling",
+                                "unknown register trigger; expected rising or falling (the old names up, down, up_flat and down_flat were removed)",
                             ));
                         }
                     };

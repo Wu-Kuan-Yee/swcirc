@@ -5,7 +5,7 @@
 // state lives in this module so views can be rebuilt without losing the
 // editor's draft (which the textarea owns while the user types).
 
-import { EXAMPLES, defaultExampleSource } from "./examples";
+import { EXAMPLES, defaultExampleSource, migrateLegacySource } from "./examples";
 import { setLanguageChoice, t } from "./i18n";
 import type { AppState, MobileView, TabId } from "./state";
 import { translateDocument, translateDom } from "./ui/translate";
@@ -263,6 +263,7 @@ export function startApp(): void {
     if (!example) return;
     state.source = example.source;
     refs.editor.setSource(example.source);
+    refs.editor.markExampleSource(example.source);
     saveSource(state.source);
     refs.editor.focus();
   }
@@ -404,8 +405,15 @@ export function startApp(): void {
     refs.resultView.render();
 
     const stored = loadSource();
-    state.source = stored === null ? defaultExampleSource() : stored;
+    const migrated = stored === null ? null : migrateLegacySource(stored);
+    state.source = migrated === null ? defaultExampleSource() : migrated.source;
     refs.editor.setSource(state.source);
+    refs.editor.markExampleSource(defaultExampleSource());
+    if (migrated !== null && migrated.changed) {
+      // Keep the upgrade transparent: a draft saved with the old trigger names
+      // is rewritten once instead of failing to parse.
+      saveSource(state.source);
+    }
     setMobileView(state.mobileView);
     syncMobileButtons();
 

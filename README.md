@@ -51,6 +51,10 @@ connection table, wire the parts up, done.
   illumos, Android, iOS, HarmonyOS NEXT, WebAssembly — and any architecture
   Rust supports (`x86_64`, `aarch64`, `loongarch64`, `riscv64`, `powerpc64`,
   `s390x`, `sparc64`, ARM Cortex-M, ...).
+- **Built-in tutorial**: a multi-page, fully offline guide that starts from a
+  single inverter and covers expressions, shared outputs, registers vs latches,
+  constraints and reading the generated netlist, translated into all 32
+  languages.
 - **Responsive, localised UI** for mouse, trackpad, touch, pen and keyboard,
   translated into 32 languages, fully offline.
 

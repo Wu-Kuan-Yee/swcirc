@@ -90,6 +90,41 @@
     max-height: calc(100dvh - 24px);
   }
 
+  .help-card {
+    height: calc(100dvh - 24px);
+  }
+
+  .help-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .help-nav {
+    flex-direction: row;
+    gap: 4px;
+    padding: 8px;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .help-nav-title {
+    display: none;
+  }
+
+  .help-nav-item {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .help-content {
+    padding: 14px;
+  }
+
+  .help-foot {
+    flex-wrap: wrap;
+  }
+
   .dialog-card {
     max-height: calc(100dvh - 24px);
   }

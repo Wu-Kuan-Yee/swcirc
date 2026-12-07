@@ -21,6 +21,8 @@ export interface EditorView {
   updateIndicator(): void;
   setBusy(busy: boolean): void;
   setEnabled(enabled: boolean): void;
+  /** Remember the last loaded example so it can be restored after edits. */
+  markExampleSource(source: string): void;
 }
 
 const INDENT = "  ";
@@ -82,6 +84,33 @@ export function createEditor(actions: EditorActions): EditorView {
     textarea.focus();
   });
 
+  // Restoring a loaded example is possible even after its text has been
+  // overwritten; the button only appears while the editor differs from the last
+  // example that was loaded.
+  let loadedExampleSource: string | null = null;
+  const restoreButton = el("button", {
+    class: "button ghost restore-button",
+    attrs: {
+      type: "button",
+      "data-i18n": "editor.restoreExample",
+      hidden: "",
+    },
+    text: t("editor.restoreExample"),
+  });
+  restoreButton.hidden = true;
+  const refreshRestore = (): void => {
+    restoreButton.hidden =
+      loadedExampleSource === null || textarea.value === loadedExampleSource;
+  };
+  restoreButton.addEventListener("click", () => {
+    if (loadedExampleSource === null) return;
+    applyProgrammaticValue(loadedExampleSource, 0);
+    updateIndicator();
+    actions.onSourceChange(textarea.value);
+    refreshRestore();
+    textarea.focus();
+  });
+
   const spinner = el("span", {
     class: "spinner",
     attrs: { "aria-hidden": "true" },
@@ -123,7 +152,11 @@ export function createEditor(actions: EditorActions): EditorView {
         attrs: { for: "design-source", "data-i18n": "editor.title" },
         text: t("editor.title"),
       }),
-      el("div", { class: "toolbar-actions" }, [examplesSelect, clearButton]),
+      el("div", { class: "toolbar-actions" }, [
+        examplesSelect,
+        restoreButton,
+        clearButton,
+      ]),
     ]),
     el("div", { class: "editor-body" }, [textarea]),
     el("div", { class: "editor-footer" }, [
@@ -151,6 +184,7 @@ export function createEditor(actions: EditorActions): EditorView {
 
   textarea.addEventListener("input", () => {
     updateIndicator();
+    refreshRestore();
     actions.onSourceChange(textarea.value);
   });
   textarea.addEventListener("keyup", updateIndicator);
@@ -186,6 +220,7 @@ export function createEditor(actions: EditorActions): EditorView {
       applyProgrammaticValue(next, start + INDENT.length);
     }
     updateIndicator();
+    refreshRestore();
     actions.onSourceChange(textarea.value);
   });
 
@@ -215,6 +250,7 @@ export function createEditor(actions: EditorActions): EditorView {
     setSource(source: string): void {
       applyProgrammaticValue(source, 0);
       updateIndicator();
+      refreshRestore();
     },
     focus(): void {
       textarea.focus();
@@ -222,5 +258,9 @@ export function createEditor(actions: EditorActions): EditorView {
     updateIndicator,
     setBusy,
     setEnabled,
+    markExampleSource(source: string): void {
+      loadedExampleSource = source;
+      refreshRestore();
+    },
   };
 }
